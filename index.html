@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS 全栈技术栈 - 交互式学习平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a2e;--surface3:#222240;
+--border:#2a2a4a;--text:#e0e0f0;--text2:#8888aa;--text3:#5555777;
+--accent:#6c5ce7;--accent2:#a29bfe;--accent3:#fd79a8;
+--green:#00cec9;--yellow:#fdcb6e;--red:#ff7675;--blue:#74b9ff;
+--gradient:linear-gradient(135deg,#6c5ce7,#a29bfe,#fd79a8);
+--radius:12px;--shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+a{color:var(--accent2);text-decoration:none}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* Header */
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem}
+.header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700}
+.logo-icon{width:36px;height:36px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.header-nav{display:flex;gap:6px}
+.nav-btn{padding:8px 16px;border-radius:8px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:.875rem;transition:all .2s}
+.nav-btn:hover,.nav-btn.active{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--accent);color:#fff}
+
+/* Search */
+.search-wrap{position:relative;width:320px}
+.search-input{width:100%;padding:8px 16px 8px 40px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.875rem;outline:none;transition:border .2s}
+.search-input:focus{border-color:var(--accent)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text2);font-size:.9rem}
+.search-results{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);max-height:400px;overflow-y:auto;display:none;box-shadow:var(--shadow);z-index:200}
+.search-results.show{display:block}
+.search-item{padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s}
+.search-item:hover{background:var(--surface2)}
+.search-item .cat{font-size:.7rem;padding:2px 8px;border-radius:4px;background:var(--surface3);color:var(--text2)}
+
+/* Layout */
+.layout{display:flex;max-width:1400px;margin:0 auto;min-height:calc(100vh - 64px)}
+.sidebar{width:300px;min-width:300px;border-right:1px solid var(--border);padding:1rem;overflow-y:auto;height:calc(100vh - 64px);position:sticky;top:64px}
+.main{flex:1;padding:2rem;overflow-y:auto}
+
+/* Tree */
+.tree-category{margin-bottom:4px}
+.tree-header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;cursor:pointer;transition:all .15s;font-weight:600;font-size:.9rem;color:var(--text);user-select:none}
+.tree-header:hover{background:var(--surface2)}
+.tree-header .arrow{transition:transform .2s;font-size:.7rem;color:var(--text2);width:16px;flex-shrink:0}
+.tree-header.open .arrow{transform:rotate(90deg)}
+.tree-header .cat-icon{font-size:1.1rem;width:24px;text-align:center}
+.tree-header .count{margin-left:auto;font-size:.7rem;color:var(--text2);background:var(--surface3);padding:1px 6px;border-radius:4px}
+.tree-items{display:none;padding-left:20px}
+.tree-items.show{display:block}
+.tree-item{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;color:var(--text2);transition:all .15s}
+.tree-item:hover{background:var(--surface2);color:var(--text)}
+.tree-item.active{background:var(--accent);color:#fff}
+.tree-item .dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.tree-item.active .dot{background:#fff}
+
+/* Content panels */
+.panel{display:none}
+.panel.active{display:block}
+
+/* Welcome */
+.welcome{text-align:center;padding:4rem 2rem}
+.welcome h1{font-size:2.5rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem}
+.welcome p{color:var(--text2);font-size:1.1rem;max-width:600px;margin:0 auto 2rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:700px;margin:0 auto 3rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem 1rem;text-align:center}
+.stat-card .num{font-size:2rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-card .label{font-size:.8rem;color:var(--text2);margin-top:4px}
+.quick-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:900px;margin:0 auto}
+.quick-cat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;cursor:pointer;transition:all .2s;text-align:left}
+.quick-cat:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(108,92,231,0.15)}
+.quick-cat .qc-icon{font-size:1.5rem;margin-bottom:6px}
+.quick-cat .qc-title{font-weight:600;font-size:.9rem;margin-bottom:2px}
+.quick-cat .qc-desc{font-size:.75rem;color:var(--text2)}
+
+/* Detail */
+.detail-header{margin-bottom:2rem}
+.detail-breadcrumb{font-size:.8rem;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.detail-breadcrumb span{cursor:pointer;transition:color .15s}
+.detail-breadcrumb span:hover{color:var(--accent2)}
+.detail-title{font-size:2rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.detail-title .tech-badge{font-size:.75rem;padding:4px 10px;border-radius:6px;background:var(--accent);color:#fff;font-weight:500}
+.detail-desc{color:var(--text2);font-size:1rem;line-height:1.7;margin-bottom:1.5rem}
+.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.tag{padding:4px 10px;border-radius:6px;background:var(--surface2);color:var(--text2);font-size:.75rem}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.info-card h3{font-size:.85rem;font-weight:600;margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.info-card ul{list-style:none;padding:0}
+.info-card li{padding:4px 0;font-size:.85rem;color:var(--text2);display:flex;align-items:flex-start;gap:6px}
+.info-card li::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.pros li::before{background:var(--green)}
+.cons li::before{background:var(--red)}
+.use-cases li::before{background:var(--blue)}
+.features li::before{background:var(--yellow)}
+
+.code-example{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:2rem;overflow:hidden}
+.code-header{padding:10px 16px;background:var(--surface2);font-size:.8rem;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
+.code-body{padding:16px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.8rem;line-height:1.7;overflow-x:auto;white-space:pre;color:var(--accent2)}
+.code-body .kw{color:var(--accent3)}
+.code-body .str{color:var(--green)}
+.code-body .cmt{color:var(--text2)}
+.code-body .fn{color:var(--yellow)}
+
+.related-section{margin-top:2rem}
+.related-section h3{font-size:1rem;font-weight:600;margin-bottom:1rem}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.related-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all .2s;font-size:.85rem}
+.related-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+
+/* Learning Path */
+.path-container{max-width:800px;margin:0 auto}
+.path-container h2{font-size:1.8rem;font-weight:800;margin-bottom:.5rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.path-subtitle{color:var(--text2);margin-bottom:2rem}
+.path-selector{display:flex;gap:8px;margin-bottom:2rem;flex-wrap:wrap}
+.path-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;font-size:.85rem;transition:all .2s}
+.path-btn:hover{border-color:var(--accent)}
+.path-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.path-timeline{position:relative;padding-left:30px}
+.path-timeline::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--border)}
+.path-step{position:relative;margin-bottom:1.5rem;padding:1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:all .2s}
+.path-step:hover{border-color:var(--accent)}
+.path-step::before{content:'';position:absolute;left:-23px;top:1.5rem;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.path-step .step-num{font-size:.7rem;color:var(--accent2);font-weight:600;margin-bottom:4px}
+.path-step h4{font-size:1rem;font-weight:600;margin-bottom:4px}
+.path-step p{font-size:.85rem;color:var(--text2)}
+.path-step .step-techs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.path-step .step-tech{padding:3px 8px;border-radius:4px;background:var(--surface2);font-size:.75rem;color:var(--text2);cursor:pointer;transition:all .15s}
+.path-step .step-tech:hover{background:var(--accent);color:#fff}
+
+/* Quiz */
+.quiz-container{max-width:700px;margin:0 auto}
+.quiz-container h2{font-size:1.8rem;font-weight:800;margin-bottom:.5rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.quiz-subtitle{color:var(--text2);margin-bottom:2rem}
+.quiz-progress{display:flex;align-items:center;gap:12px;margin-bottom:2rem}
+.quiz-progress-bar{flex:1;height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:var(--gradient);border-radius:3px;transition:width .3s}
+.quiz-progress-text{font-size:.8rem;color:var(--text2);white-space:nowrap}
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem}
+.quiz-question{font-size:1.1rem;font-weight:600;margin-bottom:1.5rem;line-height:1.5}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem}
+.quiz-option{padding:12px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;font-size:.9rem;display:flex;align-items:center;gap:10px}
+.quiz-option:hover{border-color:var(--accent);background:var(--surface2)}
+.quiz-option.selected{border-color:var(--accent);background:rgba(108,92,231,0.1)}
+.quiz-option.correct{border-color:var(--green);background:rgba(0,206,201,0.1)}
+.quiz-option.wrong{border-color:var(--red);background:rgba(255,118,117,0.1)}
+.quiz-option .opt-letter{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;flex-shrink:0}
+.quiz-option.selected .opt-letter{background:var(--accent);color:#fff}
+.quiz-option.correct .opt-letter{background:var(--green);color:#fff}
+.quiz-option.wrong .opt-letter{background:var(--red);color:#fff}
+.quiz-explain{padding:12px 16px;background:var(--surface2);border-radius:10px;font-size:.85rem;color:var(--text2);margin-bottom:1rem;display:none;line-height:1.6}
+.quiz-explain.show{display:block}
+.quiz-actions{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-size:.875rem;font-weight:600;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#5a4bd6;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text)}
+.btn-secondary:hover{background:var(--surface3)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+.quiz-result{text-align:center;padding:2rem}
+.quiz-result .score-circle{width:140px;height:140px;border-radius:50%;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1.5rem;border:4px solid var(--accent)}
+.quiz-result .score-num{font-size:2.5rem;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.quiz-result .score-label{font-size:.8rem;color:var(--text2)}
+.quiz-result h3{font-size:1.3rem;margin-bottom:.5rem}
+.quiz-result p{color:var(--text2);margin-bottom:1.5rem}
+
+/* Compare */
+.compare-header{margin-bottom:2rem}
+.compare-header h2{font-size:1.8rem;font-weight:800;margin-bottom:.5rem;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.compare-selectors{display:flex;gap:1rem;margin-bottom:2rem;align-items:center}
+.compare-select{flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;outline:none;cursor:pointer}
+.compare-select:focus{border-color:var(--accent)}
+.compare-vs{font-weight:800;color:var(--accent);font-size:1.2rem}
+.compare-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.compare-table th,.compare-table td{padding:12px 16px;text-align:left;font-size:.85rem;border-bottom:1px solid var(--border)}
+.compare-table th{background:var(--surface2);font-weight:600;font-size:.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.compare-table td:first-child{font-weight:600;color:var(--text2);width:150px}
+.compare-table tr:last-child td{border-bottom:none}
+
+/* Responsive */
+@media(max-width:900px){
+.sidebar{display:none}
+.layout{flex-direction:column}
+.main{padding:1rem}
+.info-grid{grid-template-columns:1fr}
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.quick-cats{grid-template-columns:repeat(2,1fr)}
+.search-wrap{width:200px}
+}
+@media(max-width:600px){
+.header-inner{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px}
+.header-nav{order:3;width:100%;overflow-x:auto;padding-bottom:4px}
+.quick-cats{grid-template-columns:1fr}
+.compare-selectors{flex-direction:column}
+.compare-vs{display:none}
+}
+
+/* File Tree on Homepage */
+.file-tree-section{margin:3rem auto 0;max-width:900px;text-align:left}
+.file-tree-section h2{font-size:1.4rem;font-weight:700;margin-bottom:.5rem;text-align:center}
+.file-tree-section .ft-subtitle{color:var(--text2);font-size:.9rem;margin-bottom:1.5rem;text-align:center}
+.file-tree-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ft-titlebar{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.ft-dot{width:12px;height:12px;border-radius:50%}
+.ft-dot.r{background:#ff5f57}.ft-dot.y{background:#febc2e}.ft-dot.g{background:#28c840}
+.ft-titlebar span:last-child{margin-left:auto;font-size:.75rem;color:var(--text2)}
+.ft-body{padding:16px 20px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.82rem;line-height:1.9;max-height:600px;overflow-y:auto}
+.ft-root{list-style:none;padding:0}
+.ft-root ul{list-style:none;padding-left:24px;overflow:hidden;transition:max-height .3s ease}
+.ft-root ul.collapsed{max-height:0 !important;padding:0}
+.ft-folder{cursor:pointer;display:flex;align-items:center;gap:6px;padding:2px 6px;border-radius:6px;transition:background .15s;user-select:none;color:var(--yellow)}
+.ft-folder:hover{background:var(--surface2)}
+.ft-folder .ft-arrow{font-size:.6rem;width:14px;color:var(--text2);transition:transform .2s;display:inline-block;text-align:center}
+.ft-folder .ft-arrow.open{transform:rotate(90deg)}
+.ft-folder .ft-fname{color:var(--text);font-weight:600}
+.ft-file{display:flex;align-items:center;gap:6px;padding:2px 6px 2px 26px;border-radius:6px;cursor:pointer;transition:all .15s;color:var(--text2)}
+.ft-file:hover{background:var(--surface2);color:var(--accent2)}
+.ft-file.active{background:rgba(108,92,231,0.15);color:var(--accent2)}
+.ft-connector{color:var(--border);user-select:none}
+.ft-count{font-size:.65rem;color:var(--text2);background:var(--surface3);padding:0 5px;border-radius:3px;margin-left:4px}
+
+/* Animations */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .3s ease}
+</style>
+</head>
+<body>
+<header class="header">
+<div class="header-inner">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <span>SaaS Stack</span>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" type="text" placeholder="搜索技术 (Ctrl+K)" id="searchInput">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" data-panel="welcome">首页</button>
+    <button class="nav-btn" data-panel="detail">技术详情</button>
+    <button class="nav-btn" data-panel="paths">学习路径</button>
+    <button class="nav-btn" data-panel="quiz">知识测验</button>
+    <button class="nav-btn" data-panel="compare">对比</button>
+  </nav>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="main" id="mainContent">
+  <!-- Welcome -->
+  <div class="panel active" id="panel-welcome"></div>
+  <!-- Detail -->
+  <div class="panel" id="panel-detail"></div>
+  <!-- Learning Paths -->
+  <div class="panel" id="panel-paths"></div>
+  <!-- Quiz -->
+  <div class="panel" id="panel-quiz"></div>
+  <!-- Compare -->
+  <div class="panel" id="panel-compare"></div>
+</main>
+</div>
+
+<script>
+// ========== DATA ==========
+const DATA = {
+  "Frontend": {
+    icon: "🎨", color: "#6c5ce7", desc: "用户界面与前端框架",
+    items: {
+      "React": {
+        desc: "由Meta开发的声明式、组件化JavaScript UI库，是全球最流行的前端框架之一。通过虚拟DOM实现高效渲染，拥有庞大的生态系统和社区支持。",
+        tags: ["JavaScript","UI库","组件化","虚拟DOM"],
+        pros: ["庞大的社区和生态系统","丰富的第三方库","灵活的架构设计","就业市场需求大","React Native 跨平台"],
+        cons: ["仅是UI库，需搭配其他工具","JSX学习曲线","状态管理方案过多","频繁更新和变化"],
+        useCases: ["大型单页应用(SPA)","复杂交互式仪表盘","跨平台移动应用","实时协作工具"],
+        features: ["虚拟DOM差异算法","Hooks状态管理","Server Components","Concurrent Mode并发渲染"],
+        code: {title:"React 组件示例",lang:"jsx",body:`<span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+
+<span class="kw">export default function</span> <span class="fn">Counter</span>() {
+  <span class="kw">const</span> [count, setCount] = <span class="fn">useState</span>(0);
+
+  <span class="kw">return</span> (
+    &lt;div className=<span class="str">"counter"</span>&gt;
+      &lt;h2&gt;Count: {count}&lt;/h2&gt;
+      &lt;button onClick={() =&gt; <span class="fn">setCount</span>(c =&gt; c + 1)}&gt;
+        Increment
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}`},
+        related: ["NextJS","Vue","TailwindCSS","Shadcn UI"]
+      },
+      "NextJS": {
+        desc: "基于React的全栈框架，由Vercel开发。提供服务端渲染(SSR)、静态生成(SSG)、API路由、文件系统路由等开箱即用的功能，是构建现代SaaS产品的首选框架。",
+        tags: ["React","全栈框架","SSR","SSG","App Router"],
+        pros: ["服务端渲染提升SEO","文件系统路由简单直观","API Routes内置后端能力","优秀的DX开发体验","Vercel一键部署"],
+        cons: ["Vercel平台锁定风险","构建时间随项目增长","学习曲线陡峭(App Router)","服务端开销增加成本"],
+        useCases: ["SaaS产品官网和应用","内容管理系统","电商平台","博客和营销站点"],
+        features: ["App Router嵌套布局","Server Actions","增量静态再生(ISR)","中间件和Edge Runtime"],
+        code: {title:"Next.js App Router 页面",lang:"tsx",body:`<span class="cmt">// app/dashboard/page.tsx</span>
+<span class="kw">async function</span> <span class="fn">getData</span>() {
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.example.com/data'</span>);
+  <span class="kw">return</span> res.<span class="fn">json</span>();
+}
+
+<span class="kw">export default async function</span> <span class="fn">DashboardPage</span>() {
+  <span class="kw">const</span> data = <span class="kw">await</span> <span class="fn">getData</span>();
+
+  <span class="kw">return</span> (
+    &lt;main&gt;
+      &lt;h1&gt;Dashboard&lt;/h1&gt;
+      &lt;p&gt;{data.summary}&lt;/p&gt;
+    &lt;/main&gt;
+  );
+}`},
+        related: ["React","Vercel","TailwindCSS","Supabase"]
+      },
+      "Vue": {
+        desc: "渐进式JavaScript框架，由尤雨溪创建。以简洁的API、优秀的文档和平缓的学习曲线著称。Vue 3引入了Composition API，性能和TypeScript支持大幅提升。",
+        tags: ["JavaScript","渐进式","MVVM","Composition API"],
+        pros: ["学习曲线平缓","优秀的官方中文文档","模板语法直观易懂","轻量级性能优异","单文件组件(SFC)"],
+        cons: ["英文生态略逊React","大型企业采用率较低","Vue 2到3迁移成本","移动端方案不如RN成熟"],
+        useCases: ["中小型Web应用","管理后台系统","快速原型开发","渐进增强的传统项目"],
+        features: ["Composition API","响应式系统","单文件组件","内置过渡动画"],
+        code: {title:"Vue 3 Composition API",lang:"vue",body:`<span class="kw">&lt;script setup&gt;</span>
+<span class="kw">import</span> { ref, computed } <span class="kw">from</span> <span class="str">'vue'</span>
+
+<span class="kw">const</span> count = <span class="fn">ref</span>(0)
+<span class="kw">const</span> doubled = <span class="fn">computed</span>(() =&gt; count.value * 2)
+<span class="kw">&lt;/script&gt;</span>
+
+<span class="kw">&lt;template&gt;</span>
+  &lt;div&gt;
+    &lt;p&gt;Count: {{ count }}, Doubled: {{ doubled }}&lt;/p&gt;
+    &lt;button @click=<span class="str">"count++"</span>&gt;Increment&lt;/button&gt;
+  &lt;/div&gt;
+<span class="kw">&lt;/template&gt;</span>`},
+        related: ["React","TailwindCSS","Laravel","NextJS"]
+      },
+      "TailwindCSS": {
+        desc: "实用优先(Utility-First)的CSS框架，通过预定义的工具类直接在HTML中构建设计，无需编写自定义CSS。极大提升开发效率，是现代SaaS产品的标配样式方案。",
+        tags: ["CSS","Utility-First","原子化","JIT"],
+        pros: ["开发速度极快","设计系统一致性","文件体积小(Tree-shaking)","高度可定制","与任何框架兼容"],
+        cons: ["HTML类名冗长","需要学习类名系统","初期可读性较差","复杂动画仍需自定义"],
+        useCases: ["快速构建UI界面","设计系统实现","响应式布局","SaaS产品界面"],
+        features: ["JIT即时编译","暗色模式支持","响应式设计前缀","自定义插件系统"],
+        code: {title:"Tailwind CSS 卡片组件",lang:"html",body:`&lt;div class=<span class="str">"max-w-sm rounded-xl bg-white p-6
+     shadow-lg dark:bg-gray-800"</span>&gt;
+  &lt;h3 class=<span class="str">"text-xl font-bold text-gray-900
+       dark:text-white"</span>&gt;
+    SaaS Dashboard
+  &lt;/h3&gt;
+  &lt;p class=<span class="str">"mt-2 text-gray-600 dark:text-gray-300"</span>&gt;
+    Build modern interfaces with utility classes.
+  &lt;/p&gt;
+  &lt;button class=<span class="str">"mt-4 rounded-lg bg-indigo-600 px-4
+         py-2 text-white hover:bg-indigo-700
+         transition-colors"</span>&gt;
+    Get Started
+  &lt;/button&gt;
+&lt;/div&gt;`},
+        related: ["React","NextJS","Vue","Shadcn UI"]
+      },
+      "Shadcn UI": {
+        desc: "基于Radix UI和Tailwind CSS的可复制粘贴组件集合。不是传统的组件库，而是将组件代码直接放入你的项目中，完全可控和可定制。",
+        tags: ["组件库","Radix UI","Tailwind","可访问性"],
+        pros: ["完全控制组件代码","无额外依赖","高度可定制","无障碍访问支持","与Tailwind完美集成"],
+        cons: ["需要手动更新组件","组件数量有限","仅支持React","需要理解Radix UI"],
+        useCases: ["SaaS产品UI构建","后台管理面板","快速原型设计","设计系统基础"],
+        features: ["CLI安装组件","暗色模式","主题定制","表单组件集成"],
+        code: {title:"Shadcn UI 按钮使用",lang:"tsx",body:`<span class="kw">import</span> { Button } <span class="kw">from</span> <span class="str">"@/components/ui/button"</span>
+
+<span class="kw">export function</span> <span class="fn">MyPage</span>() {
+  <span class="kw">return</span> (
+    &lt;div className=<span class="str">"flex gap-4"</span>&gt;
+      &lt;Button&gt;Default&lt;/Button&gt;
+      &lt;Button variant=<span class="str">"destructive"</span>&gt;Delete&lt;/Button&gt;
+      &lt;Button variant=<span class="str">"outline"</span>&gt;Cancel&lt;/Button&gt;
+      &lt;Button variant=<span class="str">"ghost"</span>&gt;Ghost&lt;/Button&gt;
+    &lt;/div&gt;
+  );
+}`},
+        related: ["React","TailwindCSS","NextJS","Radix UI"]
+      }
+    }
+  },
+  "Backend": {
+    icon: "⚙️", color: "#00cec9", desc: "服务端框架与API开发",
+    items: {
+      "NodeJS": {
+        desc: "基于Chrome V8引擎的JavaScript运行时，使JavaScript可以在服务端运行。事件驱动、非阻塞I/O模型使其非常适合构建高并发的网络应用。",
+        tags: ["JavaScript","V8引擎","事件驱动","非阻塞I/O"],
+        pros: ["前后端同语言JavaScript","NPM庞大的包生态","高并发性能出色","活跃的社区","适合实时应用"],
+        cons: ["单线程CPU密集型任务弱","回调地狱(已改善)","包质量参差不齐","原生TypeScript需配置"],
+        useCases: ["RESTful API服务","实时聊天应用","微服务架构","BFF层"],
+        features: ["事件循环机制","Stream流处理","Cluster多进程","原生ES Modules"],
+        code: {title:"Node.js HTTP Server",lang:"js",body:`<span class="kw">import</span> { createServer } <span class="kw">from</span> <span class="str">'node:http'</span>;
+
+<span class="kw">const</span> server = <span class="fn">createServer</span>((req, res) => {
+  res.writeHead(200, { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> });
+  res.end(JSON.<span class="fn">stringify</span>({ message: <span class="str">'Hello SaaS!'</span> }));
+});
+
+server.<span class="fn">listen</span>(3000, () => {
+  console.<span class="fn">log</span>(<span class="str">'Server running on port 3000'</span>);
+});`},
+        related: ["Express","FastAPI","Django","MongoDB"]
+      },
+      "Django": {
+        desc: "Python全功能Web框架，遵循'电池齐全'的设计哲学。内置ORM、管理后台、认证系统、表单处理等，适合快速构建功能完整的Web应用。",
+        tags: ["Python","全栈框架","ORM","MTV模式"],
+        pros: ["功能齐全开箱即用","优秀的安全默认配置","自动Admin后台","强大的ORM","成熟稳定"],
+        cons: ["单体架构灵活性低","异步支持仍在完善","对比Node.js较重","前后端耦合"],
+        useCases: ["内容管理系统","企业内部工具","数据密集型应用","快速MVP开发"],
+        features: ["Django ORM","Admin自动后台","中间件系统","Django REST Framework"],
+        code: {title:"Django View",lang:"python",body:`<span class="kw">from</span> django.http <span class="kw">import</span> JsonResponse
+<span class="kw">from</span> django.views <span class="kw">import</span> View
+
+<span class="kw">class</span> <span class="fn">ProductListView</span>(View):
+    <span class="kw">def</span> <span class="fn">get</span>(self, request):
+        products = Product.objects.<span class="fn">filter</span>(
+            active=<span class="kw">True</span>
+        ).<span class="fn">values</span>(<span class="str">'name'</span>, <span class="str">'price'</span>)
+        <span class="kw">return</span> <span class="fn">JsonResponse</span>(
+            list(products), safe=<span class="kw">False</span>
+        )`},
+        related: ["FastAPI","PostgreSQL","NodeJS","Laravel"]
+      },
+      "Laravel": {
+        desc: "优雅的PHP Web框架，提供丰富的功能和出色的开发体验。拥有Eloquent ORM、Blade模板、队列系统等，是PHP生态最流行的框架。",
+        tags: ["PHP","MVC","Eloquent ORM","Artisan CLI"],
+        pros: ["优雅的语法设计","Eloquent ORM强大","丰富的官方包","活跃的社区","优秀的文档"],
+        cons: ["PHP语言局限性","性能不如Go/Rust","部署配置复杂","扩展性有限"],
+        useCases: ["企业Web应用","电商平台","CMS系统","API后端"],
+        features: ["Eloquent ORM","Blade模板引擎","队列和任务调度","Laravel Forge部署"],
+        code: {title:"Laravel Controller",lang:"php",body:`<span class="kw">class</span> <span class="fn">ProductController</span> <span class="kw">extends</span> Controller
+{
+    <span class="kw">public function</span> <span class="fn">index</span>()
+    {
+        $products = Product::<span class="fn">where</span>(<span class="str">'active'</span>, <span class="kw">true</span>)
+            -><span class="fn">with</span>(<span class="str">'category'</span>)
+            -><span class="fn">paginate</span>(15);
+
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>($products);
+    }
+}`},
+        related: ["Vue","MySQL","Django","NodeJS"]
+      },
+      "FastAPI": {
+        desc: "现代、高性能的Python Web框架，基于标准Python类型提示自动生成API文档。结合异步编程和Pydantic数据验证，是Python生态中最快的框架之一。",
+        tags: ["Python","异步","自动文档","Pydantic"],
+        pros: ["极高的性能(Starlette)","自动生成OpenAPI文档","类型安全和数据验证","原生异步支持","学习曲线平缓"],
+        cons: ["生态不如Django成熟","缺少内置ORM","社区相对年轻","大型项目架构需自行设计"],
+        useCases: ["高性能API服务","微服务架构","AI/ML后端","数据处理管道"],
+        features: ["自动OpenAPI/Swagger文档","Pydantic模型验证","依赖注入系统","WebSocket支持"],
+        code: {title:"FastAPI 路由示例",lang:"python",body:`<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> pydantic <span class="kw">import</span> BaseModel
+
+app = <span class="fn">FastAPI</span>()
+
+<span class="kw">class</span> <span class="fn">Product</span>(BaseModel):
+    name: str
+    price: float
+    active: bool = <span class="kw">True</span>
+
+@app.<span class="fn">post</span>(<span class="str">"/products"</span>)
+<span class="kw">async def</span> <span class="fn">create_product</span>(product: Product):
+    <span class="kw">return</span> {<span class="str">"id"</span>: 1, **product.<span class="fn">model_dump</span>()}`},
+        related: ["Django","NodeJS","PostgreSQL","Docker"]
+      },
+      "Express": {
+        desc: "Node.js最流行的极简Web框架，提供灵活的路由和中间件机制。轻量级设计使其可以按需扩展，是构建REST API和Web服务的经典选择。",
+        tags: ["Node.js","中间件","REST API","极简"],
+        pros: ["极简轻量灵活","中间件生态丰富","学习成本低","社区资源丰富","与Node.js生态无缝集成"],
+        cons: ["缺少内置功能","需要大量第三方包","回调式错误处理","架构设计自由度过高"],
+        useCases: ["REST API开发","中间层BFF","微服务网关","快速原型"],
+        features: ["路由系统","中间件链","模板引擎支持","静态文件服务"],
+        code: {title:"Express API 路由",lang:"js",body:`<span class="kw">import</span> express <span class="kw">from</span> <span class="str">'express'</span>;
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+app.<span class="fn">use</span>(express.<span class="fn">json</span>());
+
+app.<span class="fn">get</span>(<span class="str">'/api/products'</span>, <span class="kw">async</span> (req, res) => {
+  <span class="kw">const</span> products = <span class="kw">await</span> db.<span class="fn">query</span>(
+    <span class="str">'SELECT * FROM products WHERE active = true'</span>
+  );
+  res.<span class="fn">json</span>(products);
+});
+
+app.<span class="fn">listen</span>(3000);`},
+        related: ["NodeJS","MongoDB","React","FastAPI"]
+      }
+    }
+  },
+  "Database": {
+    icon: "🗄️", color: "#fdcb6e", desc: "数据库与数据存储",
+    items: {
+      "PostgreSQL": {
+        desc: "世界上最先进的开源关系型数据库，支持复杂查询、JSON、全文搜索、地理空间等高级特性。是SaaS应用的首选数据库。",
+        tags: ["关系型","SQL","ACID","开源"],
+        pros: ["功能极其丰富","ACID事务保证","JSON/JSONB支持","强大的扩展系统","开源免费"],
+        cons: ["配置调优复杂","水平扩展较难","内存占用较高","部分高级特性学习曲线陡"],
+        useCases: ["SaaS核心业务数据","金融交易系统","地理信息系统","分析型查询"],
+        features: ["JSONB数据类型","全文搜索","行级安全(RLS)","逻辑复制"],
+        code: {title:"PostgreSQL 建表",lang:"sql",body:`<span class="kw">CREATE TABLE</span> products (
+  id <span class="fn">UUID</span> <span class="kw">PRIMARY KEY DEFAULT</span> <span class="fn">gen_random_uuid</span>(),
+  name <span class="fn">TEXT</span> <span class="kw">NOT NULL</span>,
+  price <span class="fn">DECIMAL</span>(10,2) <span class="kw">NOT NULL</span>,
+  metadata <span class="fn">JSONB</span> <span class="kw">DEFAULT</span> <span class="str">'{}'</span>,
+  created_at <span class="fn">TIMESTAMPTZ</span> <span class="kw">DEFAULT NOW</span>()
+);
+
+<span class="kw">CREATE INDEX</span> idx_products_metadata
+  <span class="kw">ON</span> products <span class="kw">USING GIN</span>(metadata);`},
+        related: ["Supabase","MySQL","MongoDB","Django"]
+      },
+      "MySQL": {
+        desc: "全球最流行的开源关系型数据库，以简单、可靠、高性能著称。被大量Web应用和SaaS产品采用，与LAMP栈深度绑定。",
+        tags: ["关系型","SQL","InnoDB","开源"],
+        pros: ["成熟稳定可靠","社区和工具生态丰富","读取性能优异","配置和使用简单","兼容性好"],
+        cons: ["JSON支持不如PostgreSQL","扩展性有限","部分功能需商业版","子查询性能一般"],
+        useCases: ["Web应用数据存储","电商订单系统","内容管理系统","传统企业应用"],
+        features: ["InnoDB存储引擎","主从复制","分区表","全文索引"],
+        code: {title:"MySQL 查询",lang:"sql",body:`<span class="kw">SELECT</span> p.name, p.price, c.name <span class="kw">AS</span> category
+<span class="kw">FROM</span> products p
+<span class="kw">JOIN</span> categories c <span class="kw">ON</span> p.category_id = c.id
+<span class="kw">WHERE</span> p.active = <span class="kw">TRUE</span>
+  <span class="kw">AND</span> p.price <span class="kw">BETWEEN</span> 10 <span class="kw">AND</span> 100
+<span class="kw">ORDER BY</span> p.created_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 20;`},
+        related: ["PostgreSQL","Laravel","Django","MongoDB"]
+      },
+      "MongoDB": {
+        desc: "领先的NoSQL文档数据库，以JSON-like的BSON格式存储数据。灵活的Schema设计和水平扩展能力使其适合快速迭代的应用。",
+        tags: ["NoSQL","文档型","BSON","分片"],
+        pros: ["Schema灵活自由","水平扩展方便","文档模型直观","Atlas云服务完善","聚合管道强大"],
+        cons: ["不支持复杂JOIN","事务支持相对较新","数据冗余占用存储","一致性模型较弱"],
+        useCases: ["内容管理平台","IoT数据存储","实时分析","快速原型开发"],
+        features: ["聚合管道","Change Streams","Atlas全托管","时间序列集合"],
+        code: {title:"MongoDB 查询",lang:"js",body:`<span class="cmt">// 聚合管道示例</span>
+db.orders.<span class="fn">aggregate</span>([
+  { <span class="str">$match</span>: { status: <span class="str">"completed"</span> } },
+  { <span class="str">$group</span>: {
+    _id: <span class="str">"$customerId"</span>,
+    totalSpent: { <span class="str">$sum</span>: <span class="str">"$amount"</span> },
+    orderCount: { <span class="str">$sum</span>: 1 }
+  }},
+  { <span class="str">$sort</span>: { totalSpent: -1 } },
+  { <span class="str">$limit</span>: 10 }
+]);`},
+        related: ["PostgreSQL","Redis","Express","NodeJS"]
+      },
+      "Redis": {
+        desc: "开源的内存数据结构存储，可用作数据库、缓存和消息中间件。极致的读写性能使其成为SaaS应用的高速缓存层首选。",
+        tags: ["内存数据库","缓存","Key-Value","发布订阅"],
+        pros: ["极高的读写性能","丰富的数据结构","发布/订阅功能","Lua脚本支持","持久化选项"],
+        cons: ["受限于内存大小","集群配置复杂","数据结构有限制","成本较高(内存)"],
+        useCases: ["会话缓存","排行榜系统","消息队列","限流计数器"],
+        features: ["String/Hash/List/Set/ZSet","发布订阅","Lua脚本","Redis Streams"],
+        code: {title:"Redis 常见操作",lang:"bash",body:`<span class="cmt"># 缓存用户会话</span>
+<span class="fn">SET</span> session:user123 <span class="str">'{"name":"Alice","role":"admin"}'</span> EX 3600
+
+<span class="cmt"># 排行榜</span>
+<span class="fn">ZADD</span> leaderboard 9500 <span class="str">"player1"</span>
+<span class="fn">ZADD</span> leaderboard 8700 <span class="str">"player2"</span>
+<span class="fn">ZREVRANGE</span> leaderboard 0 9 WITHSCORES
+
+<span class="cmt"># 限流计数</span>
+<span class="fn">INCR</span> rate:api:user123
+<span class="fn">EXPIRE</span> rate:api:user123 60`},
+        related: ["PostgreSQL","MongoDB","NodeJS","Docker"]
+      },
+      "Supabase": {
+        desc: "开源的Firebase替代方案，基于PostgreSQL构建。提供数据库、认证、存储、实时订阅和Edge Functions，是快速构建SaaS后端的利器。",
+        tags: ["BaaS","PostgreSQL","实时","开源"],
+        pros: ["基于PostgreSQL的强大能力","实时订阅内置","Row Level Security","慷慨的免费层","开源可自托管"],
+        cons: ["功能仍在快速迭代","复杂查询需手写SQL","Edge Functions生态较新","大规模部署经验较少"],
+        useCases: ["SaaS后端服务","实时协作应用","快速MVP构建","移动应用后端"],
+        features: ["PostgreSQL数据库","Auth认证","Storage存储","Realtime实时订阅","Edge Functions"],
+        code: {title:"Supabase 客户端使用",lang:"js",body:`<span class="kw">import</span> { createClient } <span class="kw">from</span> <span class="str">'@supabase/supabase-js'</span>
+
+<span class="kw">const</span> supabase = <span class="fn">createClient</span>(URL, KEY)
+
+<span class="cmt">// 查询数据</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> supabase
+  .<span class="fn">from</span>(<span class="str">'products'</span>)
+  .<span class="fn">select</span>(<span class="str">'*, category(*)'</span>)
+  .<span class="fn">eq</span>(<span class="str">'active'</span>, <span class="kw">true</span>)
+  .<span class="fn">order</span>(<span class="str">'created_at'</span>, { ascending: <span class="kw">false</span> })
+  .<span class="fn">limit</span>(20)`},
+        related: ["PostgreSQL","Firebase Auth","Vercel","NextJS"]
+      }
+    }
+  },
+  "Auth": {
+    icon: "🔐", color: "#e17055", desc: "用户认证与授权",
+    items: {
+      "Clerk": {
+        desc: "现代化的用户认证和用户管理平台，提供预构建的UI组件和完整的用户管理后台。与Next.js深度集成，开发体验极佳。",
+        tags: ["认证","用户管理","预构建UI","Webhooks"],
+        pros: ["精美的预构建UI组件","开发者体验极佳","多租户支持","组织管理功能","丰富的社交登录"],
+        cons: ["价格较高","供应商锁定","自定义UI限制","数据所有权问题"],
+        useCases: ["SaaS多租户认证","B2B应用","快速集成认证","企业SSO"],
+        features: ["预构建SignIn/SignUp","Organizations多组织","Webhooks","Session管理"],
+        code: {title:"Clerk + Next.js",lang:"tsx",body:`<span class="kw">import</span> { SignIn, useUser } <span class="kw">from</span> <span class="str">'@clerk/nextjs'</span>
+
+<span class="kw">export default function</span> <span class="fn">Dashboard</span>() {
+  <span class="kw">const</span> { user, isSignedIn } = <span class="fn">useUser</span>()
+
+  <span class="kw">if</span> (!isSignedIn) <span class="kw">return</span> &lt;SignIn /&gt;
+
+  <span class="kw">return</span> &lt;h1&gt;Welcome, {user.firstName}!&lt;/h1&gt;
+}`},
+        related: ["Auth0","NextAuth","NextJS","Supabase Auth"]
+      },
+      "Auth0": {
+        desc: "企业级身份认证平台(现属Okta)，支持几乎所有认证协议和场景。强大的Rules引擎和Actions系统允许自定义认证流程。",
+        tags: ["企业级","OAuth2","SAML","SSO"],
+        pros: ["支持所有认证协议","企业级安全保障","丰富的社交连接","强大的自定义规则","合规认证完善"],
+        cons: ["价格昂贵","配置复杂","学习曲线陡","对小项目过于重量"],
+        useCases: ["企业SSO集成","多协议认证","合规要求场景","大型SaaS平台"],
+        features: ["Universal Login","Actions自定义流程","MFA多因素","Breached Password检测"],
+        code: {title:"Auth0 React SDK",lang:"jsx",body:`<span class="kw">import</span> { useAuth0 } <span class="kw">from</span> <span class="str">'@auth0/auth0-react'</span>
+
+<span class="kw">function</span> <span class="fn">Profile</span>() {
+  <span class="kw">const</span> { user, loginWithRedirect, logout } = <span class="fn">useAuth0</span>()
+
+  <span class="kw">if</span> (!user) <span class="kw">return</span> (
+    &lt;button onClick={loginWithRedirect}&gt;Log In&lt;/button&gt;
+  )
+  <span class="kw">return</span> &lt;p&gt;Hello, {user.name}&lt;/p&gt;
+}`},
+        related: ["Clerk","NextAuth","Firebase Auth","Supabase Auth"]
+      },
+      "Firebase Auth": {
+        desc: "Google Firebase平台的认证服务，提供简单易用的SDK和多种登录方式。与Firebase生态深度整合，适合快速实现认证功能。",
+        tags: ["Google","BaaS","社交登录","匿名登录"],
+        pros: ["与Firebase生态集成","免费额度慷慨","多平台SDK","匿名登录支持","电话认证内置"],
+        cons: ["Google平台锁定","自定义能力有限","企业特性不足","数据迁移困难"],
+        useCases: ["移动应用认证","快速原型","Firebase全栈项目","小型SaaS"],
+        features: ["Email/Password","Social Login","Phone Auth","Anonymous Auth"],
+        code: {title:"Firebase Auth",lang:"js",body:`<span class="kw">import</span> { getAuth, signInWithPopup, GoogleAuthProvider }
+  <span class="kw">from</span> <span class="str">'firebase/auth'</span>
+
+<span class="kw">const</span> auth = <span class="fn">getAuth</span>()
+
+<span class="kw">async function</span> <span class="fn">signInWithGoogle</span>() {
+  <span class="kw">const</span> provider = <span class="kw">new</span> <span class="fn">GoogleAuthProvider</span>()
+  <span class="kw">const</span> result = <span class="kw">await</span> <span class="fn">signInWithPopup</span>(auth, provider)
+  console.<span class="fn">log</span>(result.user)
+}`},
+        related: ["Supabase Auth","Auth0","Clerk","NextAuth"]
+      },
+      "Supabase Auth": {
+        desc: "Supabase内置的认证系统，基于GoTrue构建。与Supabase数据库的RLS(行级安全)深度集成，实现数据级别的访问控制。",
+        tags: ["开源","RLS集成","JWT","GoTrue"],
+        pros: ["与Supabase生态无缝集成","RLS数据级安全","开源可自托管","免费额度大方","Magic Link支持"],
+        cons: ["UI组件较简单","企业SSO需付费","独立使用价值有限","文档待完善"],
+        useCases: ["Supabase项目认证","数据级权限控制","开源项目","快速MVP"],
+        features: ["Email/Password","Magic Link","OAuth社交登录","Row Level Security集成"],
+        code: {title:"Supabase Auth",lang:"js",body:`<span class="kw">import</span> { createClient } <span class="kw">from</span> <span class="str">'@supabase/supabase-js'</span>
+
+<span class="kw">const</span> supabase = <span class="fn">createClient</span>(URL, KEY)
+
+<span class="cmt">// 注册</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> supabase.auth.<span class="fn">signUp</span>({
+  email: <span class="str">'user@example.com'</span>,
+  password: <span class="str">'secure-password'</span>
+})
+
+<span class="cmt">// OAuth 登录</span>
+<span class="kw">await</span> supabase.auth.<span class="fn">signInWithOAuth</span>({
+  provider: <span class="str">'github'</span>
+})`},
+        related: ["Supabase","Clerk","Auth0","PostgreSQL"]
+      },
+      "NextAuth": {
+        desc: "Next.js的开源认证解决方案(现更名Auth.js)，支持多种Provider和数据库适配器。完全可控的认证流程，适合需要自托管认证的项目。",
+        tags: ["开源","Next.js","JWT","Session"],
+        pros: ["完全开源免费","与Next.js深度集成","丰富的Provider","数据完全自控","活跃社区"],
+        cons: ["配置相对复杂","v5迁移变化大","企业特性需自建","文档更新滞后"],
+        useCases: ["自托管认证","Next.js项目","数据敏感项目","开源SaaS"],
+        features: ["50+ OAuth Providers","JWT/Session策略","Database Adapters","Middleware保护"],
+        code: {title:"NextAuth.js 配置",lang:"ts",body:`<span class="cmt">// auth.ts</span>
+<span class="kw">import</span> NextAuth <span class="kw">from</span> <span class="str">'next-auth'</span>
+<span class="kw">import</span> GitHub <span class="kw">from</span> <span class="str">'next-auth/providers/github'</span>
+
+<span class="kw">export const</span> { handlers, auth } = <span class="fn">NextAuth</span>({
+  providers: [
+    <span class="fn">GitHub</span>({
+      clientId: process.env.GITHUB_ID,
+      clientSecret: process.env.GITHUB_SECRET,
+    }),
+  ],
+})`},
+        related: ["Clerk","NextJS","Auth0","Supabase Auth"]
+      }
+    }
+  },
+  "Payments": {
+    icon: "💳", color: "#00b894", desc: "支付与订阅管理",
+    items: {
+      "Stripe": {
+        desc: "全球领先的在线支付基础设施，提供完整的支付、订阅、计费和财务自动化解决方案。API设计精良，是SaaS支付集成的首选。",
+        tags: ["支付","订阅","API优先","全球"],
+        pros: ["API设计行业标杆","文档质量极高","全球支付覆盖","丰富的产品线","Webhook可靠"],
+        cons: ["费率较高(2.9%+30¢)","中国大陆不支持","复杂的税务处理","退款政策严格"],
+        useCases: ["SaaS订阅计费","电商支付","市场平台","按量付费"],
+        features: ["Checkout预构建页面","Billing Portal","Connect平台支付","Revenue Recognition"],
+        code: {title:"Stripe Checkout",lang:"js",body:`<span class="kw">import</span> Stripe <span class="kw">from</span> <span class="str">'stripe'</span>
+
+<span class="kw">const</span> stripe = <span class="kw">new</span> <span class="fn">Stripe</span>(process.env.STRIPE_SECRET_KEY)
+
+<span class="kw">const</span> session = <span class="kw">await</span> stripe.checkout.sessions.<span class="fn">create</span>({
+  mode: <span class="str">'subscription'</span>,
+  line_items: [{
+    price: <span class="str">'price_xxx'</span>,
+    quantity: 1,
+  }],
+  success_url: <span class="str">'https://app.com/success'</span>,
+  cancel_url: <span class="str">'https://app.com/cancel'</span>,
+})`},
+        related: ["Paddle","Lemon Squeezy","NextJS","Supabase"]
+      },
+      "Paddle": {
+        desc: "作为Merchant of Record(MoR)的支付平台，帮助SaaS公司处理全球税务合规。Paddle负责增值税/销售税计算和申报，简化国际销售。",
+        tags: ["MoR","税务合规","订阅","全球"],
+        pros: ["自动处理全球税务","作为MoR减少合规风险","简化国际销售","内置结账页面","退款管理"],
+        cons: ["费率较高(5%+50¢)","自定义受限","审核流程较长","功能不如Stripe丰富"],
+        useCases: ["全球SaaS销售","独立开发者产品","数字产品销售","需要税务合规的产品"],
+        features: ["自动税务计算","Checkout Overlay","Retention挽留","ProfitWell集成"],
+        code: {title:"Paddle.js 集成",lang:"js",body:`<span class="cmt">// 初始化 Paddle</span>
+Paddle.<span class="fn">Initialize</span>({
+  token: <span class="str">'live_xxxxx'</span>
+})
+
+<span class="cmt">// 打开结账</span>
+Paddle.Checkout.<span class="fn">open</span>({
+  items: [{
+    priceId: <span class="str">'pri_xxxxx'</span>,
+    quantity: 1
+  }],
+  customer: {
+    email: <span class="str">'user@example.com'</span>
+  }
+})`},
+        related: ["Stripe","Lemon Squeezy","Polar","Dodo Payments"]
+      },
+      "Dodo Payments": {
+        desc: "面向开发者的简化支付解决方案，专注于提供简单直接的API和合理的费率。适合中小型SaaS产品快速集成支付。",
+        tags: ["支付","API简洁","开发者友好","简化"],
+        pros: ["API简洁易集成","费率竞争力强","开发者友好","快速上手","文档清晰"],
+        cons: ["市场份额小","功能不够全面","生态不成熟","支持区域有限"],
+        useCases: ["小型SaaS支付","独立开发者","简单订阅模式","快速支付集成"],
+        features: ["简化API","订阅管理","Webhook通知","Dashboard分析"],
+        code: {title:"Dodo Payments",lang:"js",body:`<span class="cmt">// 创建支付链接</span>
+<span class="kw">const</span> response = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">'https://api.dodopayments.com/payments'</span>, {
+  method: <span class="str">'POST'</span>,
+  headers: {
+    <span class="str">'Authorization'</span>: <span class="str">\`Bearer \${API_KEY}\`</span>,
+    <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>
+  },
+  body: JSON.<span class="fn">stringify</span>({
+    amount: 2999,
+    currency: <span class="str">'usd'</span>
+  })
+})`},
+        related: ["Stripe","Paddle","Lemon Squeezy","Polar"]
+      },
+      "Lemon Squeezy": {
+        desc: "面向数字产品创作者的全合一平台，作为MoR处理税务合规。简洁的界面和开发者友好的API，特别受独立开发者和小团队欢迎。",
+        tags: ["MoR","数字产品","税务合规","创作者"],
+        pros: ["全球税务自动处理","极简的集成体验","美观的结账页面","免费开始使用","License Key管理"],
+        cons: ["费率5%+50¢","高级功能有限","API不如Stripe完整","大规模使用限制"],
+        useCases: ["独立开发者SaaS","数字产品销售","License管理","订阅业务"],
+        features: ["自动税务合规","License Keys","Affiliate联盟","Email营销"],
+        code: {title:"Lemon Squeezy API",lang:"js",body:`<span class="cmt">// 创建 Checkout</span>
+<span class="kw">const</span> checkout = <span class="kw">await</span> <span class="fn">fetch</span>(
+  <span class="str">'https://api.lemonsqueezy.com/v1/checkouts'</span>,
+  {
+    method: <span class="str">'POST'</span>,
+    headers: {
+      <span class="str">'Authorization'</span>: <span class="str">'Bearer xxx'</span>,
+      <span class="str">'Content-Type'</span>: <span class="str">'application/vnd.api+json'</span>,
+    },
+    body: JSON.<span class="fn">stringify</span>({
+      data: {
+        type: <span class="str">'checkouts'</span>,
+        relationships: {
+          store: { data: { type: <span class="str">'stores'</span>, id: <span class="str">'1'</span> }},
+          variant: { data: { type: <span class="str">'variants'</span>, id: <span class="str">'1'</span> }}
+        }
+      }
+    })
+  }
+)`},
+        related: ["Paddle","Stripe","Polar","Dodo Payments"]
+      },
+      "Polar": {
+        desc: "面向开源和开发者的新兴支付平台，专注于赞助、订阅和数字产品。帮助开发者轻松实现收入变现。",
+        tags: ["开源","赞助","开发者","订阅"],
+        pros: ["开源友好","开发者体验优秀","赞助功能内置","GitHub集成","费率合理"],
+        cons: ["非常新的平台","功能仍在发展","市场认知度低","企业级功能不足"],
+        useCases: ["开源项目变现","开发者赞助","数字产品","订阅服务"],
+        features: ["GitHub赞助","订阅管理","Download交付","API & Webhook"],
+        code: {title:"Polar API",lang:"js",body:`<span class="kw">import</span> { Polar } <span class="kw">from</span> <span class="str">'@polar-sh/sdk'</span>
+
+<span class="kw">const</span> polar = <span class="kw">new</span> <span class="fn">Polar</span>({
+  accessToken: process.env.POLAR_TOKEN
+})
+
+<span class="kw">const</span> products = <span class="kw">await</span> polar.products.<span class="fn">list</span>({
+  organizationId: <span class="str">'org_xxx'</span>
+})`},
+        related: ["Stripe","Lemon Squeezy","Paddle","Dodo Payments"]
+      }
+    }
+  },
+  "Emails": {
+    icon: "📧", color: "#74b9ff", desc: "邮件发送服务",
+    items: {
+      "Resend": {desc:"现代化的邮件发送API，由前Vercel工程师创建。支持React Email模板，开发者体验极佳。",tags:["API优先","React Email","开发者友好"],pros:["极简API设计","React Email集成","优秀的DX","慷慨免费层","Webhook支持"],cons:["较新的服务","功能不如老牌全面","模板编辑器有限","大规模发送经验少"],useCases:["SaaS事务邮件","注册验证邮件","通知邮件","营销邮件"],features:["React Email","Domain验证","Webhook","批量发送"],related:["SendGrid","Postmark","Mailgun","NextJS"]},
+      "SendGrid": {desc:"Twilio旗下的云端邮件服务，提供事务邮件和营销邮件的完整解决方案。",tags:["Twilio","事务邮件","营销邮件","SMTP"],pros:["成熟稳定","高送达率","营销功能","SMTP兼容","详细分析"],cons:["界面较复杂","价格上涨","客服质量下降","自定义模板有限"],useCases:["大规模邮件发送","营销活动","事务通知","企业邮件"],features:["SMTP与API","邮件模板","分析报告","IP池管理"],related:["Resend","Mailgun","Postmark","Amazon SES"]},
+      "Mailgun": {desc:"开发者友好的邮件API服务，擅长事务邮件发送和邮件验证。",tags:["API","事务邮件","验证","路由"],pros:["强大的邮件路由","邮件验证API","详细的日志","灵活的API"],cons:["免费层缩减","界面不够现代","营销功能弱","定价复杂"],useCases:["事务邮件","邮件验证","入站处理","邮件路由"],features:["Inbound Routing","Email Validation","日志追踪","模板系统"],related:["Resend","SendGrid","Postmark","Amazon SES"]},
+      "Postmark": {desc:"专注于事务邮件的高送达率邮件服务，以极快的送达速度和高送达率著称。",tags:["事务邮件","高送达率","快速","可靠"],pros:["业界最高送达率","极快的送达速度","优秀的客户支持","清晰的定价","详细的分析"],cons:["不支持营销邮件","价格较高","模板功能有限","免费额度少"],useCases:["密码重置邮件","订单确认","系统通知","事务邮件"],features:["Message Streams","模板系统","Webhook","Inbound处理"],related:["Resend","SendGrid","Mailgun","Amazon SES"]},
+      "Amazon SES": {desc:"AWS的邮件发送服务，以极低的价格和高扩展性著称。适合大规模邮件发送场景。",tags:["AWS","低成本","高扩展","SMTP"],pros:["极低的成本","高扩展性","AWS生态集成","可靠性高","SMTP兼容"],cons:["配置复杂","无内置模板","需要自行管理退信","监控需自建"],useCases:["大规模邮件","成本敏感场景","AWS项目","批量通知"],features:["SMTP接口","API发送","域验证","发送统计"],related:["SendGrid","Mailgun","Resend","AWS"]}
+    }
+  },
+  "Storage": {
+    icon: "☁️", color: "#a29bfe", desc: "文件存储与CDN",
+    items: {
+      "AWS": {desc:"Amazon S3是业界标准的对象存储服务，几乎无限的存储容量和99.999999999%的持久性。",tags:["S3","对象存储","CDN","全球"],pros:["行业标准","99.999999999%持久性","全球基础设施","丰富的存储类型","成熟的生态"],cons:["定价复杂","学习曲线陡","出站流量贵","配置权限复杂"],useCases:["静态资产托管","备份存储","数据湖","大文件存储"],features:["S3存储桶","CloudFront CDN","生命周期策略","跨区域复制"],related:["Cloudflare","Google Cloud Storage","Supabase Storage","Uploadcare"]},
+      "Cloudflare": {desc:"Cloudflare R2提供S3兼容的对象存储，最大亮点是零出站流量费用，极大降低存储成本。",tags:["R2","零出站费","S3兼容","CDN"],pros:["零出站流量费","S3 API兼容","全球CDN集成","价格极具竞争力","Workers集成"],cons:["功能不如S3全面","生态较新","存储类型有限","高级特性较少"],useCases:["CDN资产","成本优化存储","静态网站","大流量媒体"],features:["R2存储","Workers集成","自动CDN","S3兼容API"],related:["AWS","Google Cloud Storage","Supabase Storage","Uploadcare"]},
+      "Google Cloud Storage": {desc:"Google Cloud的对象存储服务，与BigQuery等GCP服务深度集成，适合数据分析场景。",tags:["GCP","对象存储","BigQuery","全球"],pros:["与GCP生态集成","多种存储类型","全球网络优势","强大的IAM","BigQuery直接查询"],cons:["定价不透明","出站流量贵","学习曲线","文档较分散"],useCases:["数据分析存储","ML训练数据","媒体存储","备份归档"],features:["多存储类型","生命周期管理","IAM权限","直接BigQuery查询"],related:["AWS","Cloudflare","Supabase Storage","Uploadcare"]},
+      "Supabase Storage": {desc:"Supabase的内置文件存储服务，与Supabase Auth和RLS深度集成，实现文件级访问控制。",tags:["Supabase","RLS","集成存储","开源"],pros:["与Supabase无缝集成","RLS文件权限","简洁的API","CDN内置","图片转换"],cons:["Supabase依赖","大文件处理有限","高级特性少","性能有上限"],useCases:["Supabase项目文件","用户头像","文档存储","图片管理"],features:["RLS安全策略","图片转换","CDN分发","简洁SDK"],related:["Supabase","AWS","Cloudflare","Uploadcare"]},
+      "Uploadcare": {desc:"专注于文件上传和处理的CDN平台，提供上传Widget、图片处理和智能CDN。",tags:["上传","图片处理","CDN","Widget"],pros:["即用上传Widget","强大的图片处理","智能CDN","多来源上传","简洁集成"],cons:["价格较高","存储容量限制","高级处理需付费","锁定风险"],useCases:["用户文件上传","图片处理","头像管理","媒体平台"],features:["Upload Widget","图片CDN","自适应图片","智能裁剪"],related:["AWS","Cloudflare","Supabase Storage","Google Cloud Storage"]}
+    }
+  },
+  "Deployment": {
+    icon: "🚀", color: "#ff7675", desc: "部署与托管平台",
+    items: {
+      "Vercel": {desc:"Next.js的创建者打造的前端云平台，提供极致的部署体验和全球Edge Network。",tags:["Edge","Serverless","Git集成","Preview"],pros:["零配置部署","全球Edge Network","Preview Deployments","与Next.js完美配合","Serverless Functions"],cons:["费用增长快","供应商锁定","Serverless限制","带宽较贵"],useCases:["Next.js应用","前端部署","Jamstack站点","全栈Serverless"],features:["Git Push部署","Preview URL","Edge Functions","Analytics"],related:["Netlify","Railway","NextJS","Cloudflare"]},
+      "Netlify": {desc:"JAMstack先驱的部署平台，提供静态站点托管、Serverless Functions和表单处理等功能。",tags:["JAMstack","静态站点","Functions","CDN"],pros:["慷慨免费层","Git自动部署","边缘函数","表单处理内置","Identity认证"],cons:["构建时间限制","Functions冷启动","全栈支持有限","复杂应用受限"],useCases:["静态网站","JAMstack应用","营销站点","文档站"],features:["自动HTTPS","Deploy Preview","Edge Functions","Forms"],related:["Vercel","Cloudflare","Railway","Render"]},
+      "Railway": {desc:"现代化的应用部署平台，支持任意语言和框架。提供数据库托管、定时任务等，适合全栈应用部署。",tags:["全栈","数据库","Docker","简化"],pros:["支持任意技术栈","内置数据库","简单的定价","优秀的DX","Docker支持"],cons:["免费层有限","规模扩展有限","区域较少","企业功能不足"],useCases:["全栈应用","后端API","数据库托管","Side Project"],features:["一键数据库","自动部署","环境变量管理","日志监控"],related:["Render","Vercel","Netlify","Docker"]},
+      "Render": {desc:"统一的云应用托管平台，支持Web服务、静态站点、数据库、Cron Jobs等多种服务类型。",tags:["全栈","Web服务","数据库","Cron"],pros:["简洁的界面","免费PostgreSQL","自动扩展","Blueprint基础设施即代码","支持Docker"],cons:["冷启动问题","免费层限制","区域有限","性能波动"],useCases:["Web应用","API服务","后台任务","数据库托管"],features:["Blueprint IaC","自动缩放","托管数据库","Cron Jobs"],related:["Railway","Vercel","Netlify","Docker"]},
+      "AWS": {desc:"全球最大的云计算平台，提供完整的基础设施服务。从EC2虚拟机到Lambda无服务器，覆盖所有部署场景。",tags:["云计算","IaaS","全球","企业级"],pros:["最全面的服务","全球基础设施","企业级可靠性","弹性扩展","丰富文档"],cons:["定价极其复杂","学习曲线陡峭","管理开销大","过度设计风险"],useCases:["企业级SaaS","高可用架构","全球部署","合规要求"],features:["EC2/ECS/Lambda","RDS/DynamoDB","CloudFront CDN","IAM权限管理"],related:["Vercel","Railway","Docker","Terraform"]}
+    }
+  },
+  "Domains and DNS": {
+    icon: "🌐", color: "#fd79a8", desc: "域名与DNS管理",
+    items: {
+      "Namecheap": {desc:"性价比极高的域名注册商，提供域名注册、DNS管理和SSL证书等服务。",tags:["域名","DNS","SSL","经济"],pros:["价格实惠","WhoisGuard免费","界面友好","DNS管理方便","客服响应快"],cons:["高级DNS功能有限","大批量管理不便","API功能有限","部分TLD价格高"],useCases:["域名注册","个人项目","小企业","SSL证书"],features:["域名搜索","FreeDNS","WhoisGuard","AutoRenew"],related:["Cloudflare DNS","Hostinger","Google Domains","SiteGround"]},
+      "Hostinger": {desc:"提供域名注册和Web托管的综合平台，以超低价格和AI建站工具吸引初学者。",tags:["托管","域名","建站","经济"],pros:["价格极低","一站式方案","AI建站工具","hPanel易用","全球数据中心"],cons:["续费价格上涨","资源限制","高级功能不足","客服质量不稳"],useCases:["个人网站","小型项目","WordPress托管","入门级SaaS"],features:["hPanel管理","一键安装","免费域名","AI Website Builder"],related:["Namecheap","SiteGround","Cloudflare DNS","Vercel"]},
+      "Cloudflare DNS": {desc:"全球最快的DNS解析服务之一，免费提供企业级DNS管理和DDoS防护。",tags:["DNS","CDN","安全","免费"],pros:["DNS解析极快","免费HTTPS","DDoS防护","CDN加速","API完善"],cons:["代理模式限制","高级功能付费","配置复杂度","依赖Cloudflare"],useCases:["DNS管理","CDN加速","安全防护","性能优化"],features:["Anycast DNS","DDoS防护","Page Rules","Workers集成"],related:["Namecheap","Google Domains","Cloudflare","SSL"]},
+      "Google Domains": {desc:"Google提供的域名注册服务(已转移至Squarespace)，以简洁透明的定价和Google生态集成著称。",tags:["Google","域名","DNS","简洁"],pros:["价格透明","Google集成","界面简洁","隐私保护免费","DNS稳定"],cons:["已转至Squarespace","TLD选择较少","高级功能少","API有限"],useCases:["Google Workspace项目","简单域名管理","个人项目"],features:["DNS管理","Email转发","隐私保护","Google集成"],related:["Namecheap","Cloudflare DNS","Hostinger","SiteGround"]},
+      "SiteGround": {desc:"高品质Web托管服务商，以卓越的客户支持和WordPress托管优化著称。",tags:["托管","WordPress","支持","性能"],pros:["优秀的客服","WordPress优化","免费CDN","自动备份","安全防护"],cons:["价格较高","存储空间有限","续费涨价","入门级功能限制"],useCases:["WordPress托管","企业网站","WooCommerce","客户要求高的项目"],features:["Site Tools","自动更新","免费CDN","暂存环境"],related:["Hostinger","Namecheap","Cloudflare DNS","Vercel"]}
+    }
+  },
+  "Analytics": {
+    icon: "📊", color: "#00cec9", desc: "数据分析与用户追踪",
+    items: {
+      "Google Analytics": {desc:"全球使用最广泛的网站分析工具，GA4版本基于事件驱动模型，提供全面的用户行为分析。",tags:["免费","事件驱动","GA4","全面"],pros:["完全免费","功能全面","Google Ads集成","行业标准","强大的报告"],cons:["隐私合规问题","学习曲线陡","数据采样","界面复杂"],useCases:["网站流量分析","转化追踪","营销归因","用户行为"],features:["事件追踪","转化目标","受众分析","实时报告"],related:["Plausible","PostHog","Mixpanel","DataFast"]},
+      "Plausible": {desc:"注重隐私的开源Web分析工具，不使用Cookie，完全符合GDPR。轻量脚本(< 1KB)不影响性能。",tags:["隐私优先","开源","无Cookie","轻量"],pros:["隐私合规","脚本极轻","简洁直观","开源自托管","无Cookie"],cons:["功能相对基础","事件追踪有限","高级分析不足","付费自托管"],useCases:["隐私敏感网站","欧盟GDPR项目","博客分析","简洁分析需求"],features:["无Cookie追踪","UTM追踪","目标转化","实时数据"],related:["Google Analytics","PostHog","Mixpanel","DataFast"]},
+      "PostHog": {desc:"开源的产品分析平台，集成了分析、Session Recording、Feature Flags、A/B测试等产品工具。",tags:["开源","产品分析","Session Recording","Feature Flags"],pros:["全合一产品工具","开源可自托管","慷慨免费层","Session Recording","Feature Flags内置"],cons:["界面学习曲线","自托管资源需求","大数据量性能","部分功能较新"],useCases:["产品分析","用户行为研究","A/B测试","功能开关管理"],features:["事件分析","Session Recording","Feature Flags","A/B测试","Surveys"],related:["Mixpanel","Google Analytics","Plausible","Sentry"]},
+      "Mixpanel": {desc:"领先的产品分析平台，专注于用户行为分析和产品指标。强大的漏斗分析和用户旅程追踪。",tags:["产品分析","漏斗","留存","用户旅程"],pros:["强大的漏斗分析","用户留存追踪","实时数据","协作功能","灵活的查询"],cons:["价格较高","学习曲线","实施复杂","数据量定价"],useCases:["产品优化","用户漏斗","留存分析","增长分析"],features:["漏斗分析","留存报告","用户分群","Flow分析"],related:["PostHog","Google Analytics","Plausible","DataFast"]},
+      "DataFast": {desc:"轻量级SaaS分析工具，专注于收入指标和订阅业务分析，帮助SaaS创始人追踪关键商业指标。",tags:["SaaS指标","MRR","收入分析","订阅"],pros:["SaaS指标专注","设置简单","MRR/ARR追踪","Churn分析","价格合理"],cons:["功能专注单一","市场认知度低","集成较少","高级分析有限"],useCases:["SaaS收入追踪","订阅指标","Churn分析","投资者报告"],features:["MRR追踪","Churn率","LTV计算","收入预测"],related:["Google Analytics","Mixpanel","Stripe","PostHog"]}
+    }
+  },
+  "Monitoring": {
+    icon: "🔍", color: "#fdcb6e", desc: "应用监控与错误追踪",
+    items: {
+      "Sentry": {desc:"领先的应用错误监控和性能追踪平台，支持几乎所有主流编程语言和框架。",tags:["错误追踪","性能监控","开源","多语言"],pros:["错误追踪全面","Source Map支持","性能监控","Release追踪","开源版可用"],cons:["价格较高","事件量定价","配置复杂","告警噪音"],useCases:["生产环境监控","错误追踪","性能优化","Release管理"],features:["Error Tracking","Performance","Release Health","Session Replay"],related:["LogRocket","Datadog","NewRelic","PostHog"]},
+      "LogRocket": {desc:"前端监控和Session Replay平台，录制用户会话帮助重现和调试问题。",tags:["Session Replay","前端监控","调试","UX"],pros:["Session Replay直观","前端错误监控","Redux/Vuex集成","网络请求追踪","UX洞察"],cons:["价格昂贵","隐私顾虑","性能开销","Session数限制"],useCases:["用户体验调试","前端错误","客户支持","产品优化"],features:["Session Replay","Error Tracking","Network监控","Rage Clicks"],related:["Sentry","PostHog","Datadog","Mixpanel"]},
+      "Datadog": {desc:"全方位的可观测性平台，提供基础设施监控、APM、日志管理、安全监控等企业级能力。",tags:["可观测性","APM","日志","企业级"],pros:["全栈可观测性","强大的可视化","AI告警","广泛集成","企业级能力"],cons:["价格非常高","配置复杂","学习曲线陡","按主机/事件计费"],useCases:["企业基础设施","微服务监控","日志聚合","安全监控"],features:["Infrastructure","APM","Log Management","Security"],related:["NewRelic","Sentry","LogRocket","UptimeRobot"]},
+      "NewRelic": {desc:"全栈可观测性平台，提供APM、基础设施监控、日志、浏览器监控等。慷慨的免费层吸引中小团队。",tags:["APM","全栈","可观测性","免费层"],pros:["慷慨免费层(100GB)","全栈监控","NRQL查询语言","AI驱动告警","广泛集成"],cons:["超额费用高","UI较复杂","配置需要时间","部分功能过重"],useCases:["应用性能监控","基础设施监控","日志管理","浏览器监控"],features:["APM","Infrastructure","Logs","Browser Monitoring"],related:["Datadog","Sentry","LogRocket","UptimeRobot"]},
+      "UptimeRobot": {desc:"简洁的网站和API可用性监控服务，免费监控50个端点，每5分钟检查一次。",tags:["Uptime","可用性","免费","简洁"],pros:["免费50个监控","设置极简","多种通知方式","状态页面","API可用"],cons:["检查间隔5分钟","高级功能少","报告有限","自定义告警有限"],useCases:["网站可用性","API健康检查","状态页面","基础监控"],features:["HTTP监控","状态页面","多通知渠道","响应时间追踪"],related:["Sentry","Datadog","NewRelic","Cloudflare"]}
+    }
+  },
+  "DevOps": {
+    icon: "🛠️", color: "#55efc4", desc: "开发运维与基础设施",
+    items: {
+      "Docker": {desc:"容器化平台，将应用及其依赖打包为标准化容器，实现'构建一次，到处运行'。",tags:["容器","DevOps","隔离","标准化"],pros:["环境一致性","轻量级隔离","快速启动","镜像复用","生态成熟"],cons:["存储性能损耗","网络复杂性","安全需注意","学习曲线"],useCases:["应用容器化","微服务部署","CI/CD环境","本地开发"],features:["Dockerfile","Docker Compose","Docker Hub","多阶段构建"],related:["Kubernetes","GitHub Actions","CI CD","Railway"]},
+      "Kubernetes": {desc:"容器编排平台，自动化容器的部署、扩展和管理。是大规模微服务架构的标准解决方案。",tags:["容器编排","自动扩展","微服务","CNCF"],pros:["自动扩缩容","自愈能力","服务发现","声明式配置","行业标准"],cons:["极其复杂","学习曲线陡峭","资源开销大","运维成本高"],useCases:["微服务架构","大规模部署","多环境管理","自动扩展"],features:["Pod管理","Service Mesh","Ingress","Helm Charts"],related:["Docker","Terraform","GitHub Actions","AWS"]},
+      "GitHub Actions": {desc:"GitHub内置的CI/CD平台，通过YAML定义工作流，与GitHub仓库深度集成。",tags:["CI/CD","GitHub","自动化","YAML"],pros:["与GitHub深度集成","免费分钟慷慨","丰富的Action市场","矩阵构建","并行执行"],cons:["复杂流程调试困难","长时运行限制","自托管Runner维护","YAML语法冗长"],useCases:["自动化测试","自动部署","代码审查","Release发布"],features:["Workflow YAML","Action Marketplace","Secrets管理","Artifact存储"],related:["CI CD","Docker","Vercel","Terraform"]},
+      "CI CD": {desc:"持续集成/持续部署实践和工具链，自动化代码从提交到生产的完整流程。",tags:["自动化","流水线","测试","部署"],pros:["自动化减少错误","快速反馈循环","一致的构建","团队协作效率","质量保证"],cons:["初始配置复杂","维护成本","测试覆盖要求","流水线调试"],useCases:["自动化测试","自动部署","代码质量检查","Release管理"],features:["Pipeline定义","自动测试","环境管理","回滚策略"],related:["GitHub Actions","Docker","Kubernetes","Terraform"]},
+      "Terraform": {desc:"HashiCorp的基础设施即代码(IaC)工具，通过HCL声明式语言管理云资源。",tags:["IaC","HCL","多云","声明式"],pros:["多云支持","声明式管理","状态管理","Plan预览","模块复用"],cons:["状态文件管理","HCL学习曲线","大型项目复杂","Provider差异"],useCases:["云基础设施管理","多环境配置","合规审计","灾备架构"],features:["HCL语言","State管理","Modules","Provider生态"],related:["AWS","Kubernetes","Docker","GitHub Actions"]}
+    }
+  },
+  "Search": {
+    icon: "🔎", color: "#fab1a0", desc: "搜索引擎与全文检索",
+    items: {
+      "Algolia": {desc:"托管式搜索API，以毫秒级响应和出色的搜索相关性著称。提供即时搜索体验。",tags:["托管搜索","即时","AI","相关性"],pros:["搜索速度极快","相关性优秀","即用UI组件","AI功能","分析dashboard"],cons:["价格较高","记录数限制","自定义排序有限","供应商依赖"],useCases:["电商搜索","文档搜索","SaaS内搜索","媒体搜索"],features:["InstantSearch","AI搜索","Facet过滤","A/B测试"],related:["Meilisearch","Typesense","Elasticsearch","OpenSearch"]},
+      "Meilisearch": {desc:"开源的即时搜索引擎，以简洁的API和极快的搜索速度著称。Rust编写，性能卓越。",tags:["开源","Rust","即时搜索","简洁"],pros:["开源免费","API极简","搜索快速","中文支持","容错搜索"],cons:["大数据集有限","高级功能不如ES","集群支持较新","生态较小"],useCases:["中小型搜索","产品目录","文档搜索","SaaS搜索"],features:["即时搜索","Facet过滤","同义词","多租户"],related:["Algolia","Typesense","Elasticsearch","OpenSearch"]},
+      "Elasticsearch": {desc:"最流行的开源分布式搜索和分析引擎，基于Apache Lucene构建。强大的全文搜索和分析能力。",tags:["分布式","Lucene","分析","企业级"],pros:["功能极其强大","分布式扩展","丰富的查询DSL","Kibana可视化","生态成熟"],cons:["运维复杂","资源消耗大","许可证变更","学习曲线陡"],useCases:["企业搜索","日志分析","安全监控","电商搜索"],features:["全文搜索","聚合分析","分布式集群","ELK Stack"],related:["OpenSearch","Algolia","Meilisearch","Typesense"]},
+      "Typesense": {desc:"开源的即时搜索引擎，以简洁和高性能著称。C++编写，特别适合需要简单搜索功能的应用。",tags:["开源","C++","即时","简洁"],pros:["设置简单","搜索极快","容错能力强","内存高效","API友好"],cons:["功能不如ES丰富","社区较小","集群功能有限","高级分析不足"],useCases:["产品搜索","自动完成","小中型搜索","SaaS搜索"],features:["即时搜索","地理搜索","Facet","同义词"],related:["Meilisearch","Algolia","Elasticsearch","OpenSearch"]},
+      "OpenSearch": {desc:"Amazon fork的Elasticsearch开源版本，提供搜索、可观测性和安全分析功能。",tags:["开源","AWS","搜索","分析"],pros:["真正开源(Apache2)","AWS深度集成","兼容ES","安全功能内置","活跃开发"],cons:["与ES不完全兼容","社区分裂","文档混乱","部分插件缺失"],useCases:["AWS项目搜索","日志分析","安全分析","企业搜索"],features:["搜索引擎","Dashboard","安全分析","机器学习"],related:["Elasticsearch","Algolia","Meilisearch","AWS"]}
+    }
+  },
+  "AI Integration": {
+    icon: "🤖", color: "#6c5ce7", desc: "AI模型与API集成",
+    items: {
+      "OpenAI API": {desc:"提供GPT-4、DALL-E、Whisper等AI模型的API。是目前最广泛使用的AI API，覆盖文本、图像、语音等多个领域。",tags:["GPT-4","LLM","多模态","API"],pros:["模型能力领先","API设计优秀","多模态支持","Function Calling","广泛的社区"],cons:["成本较高","API限流","数据隐私顾虑","模型黑箱","依赖性风险"],useCases:["AI聊天助手","内容生成","代码助手","图像生成"],features:["Chat Completions","Function Calling","Assistants API","Vision","Embeddings"],related:["Anthropic API","Gemini API","HuggingFace","Replicate"]},
+      "Anthropic API": {desc:"Claude AI模型的API，以安全性、准确性和超长上下文窗口著称。在编程、分析和创作任务中表现出色。",tags:["Claude","安全AI","长上下文","API"],pros:["超长上下文(200K)","安全可靠","编程能力强","分析能力出色","Tool Use"],cons:["模型选择较少","生态不如OpenAI","价格中等","部分地区不可用"],useCases:["长文档分析","代码生成","对话系统","内容创作"],features:["Messages API","Tool Use","Vision","长上下文","Batch API"],related:["OpenAI API","Gemini API","HuggingFace","Replicate"]},
+      "Replicate": {desc:"云端AI模型部署和运行平台，让开发者轻松运行开源AI模型，无需管理基础设施。",tags:["模型部署","开源模型","云端","API"],pros:["海量开源模型","无需管理GPU","按用付费","API简洁","社区模型"],cons:["冷启动延迟","成本不可控","模型稳定性","自定义受限"],useCases:["图像生成","视频处理","音频处理","模型试验"],features:["一键部署","自定义模型","Webhook","Streaming"],related:["HuggingFace","OpenAI API","Anthropic API","Gemini API"]},
+      "HuggingFace": {desc:"AI社区和模型hub，提供数十万开源模型、数据集和Spaces。是开源AI生态的中心。",tags:["开源","模型Hub","社区","Transformers"],pros:["海量开源模型","强大的Transformers库","社区活跃","Spaces托管","数据集丰富"],cons:["推理速度一般","企业功能有限","模型质量参差","学习曲线"],useCases:["NLP应用","模型微调","AI研究","模型托管"],features:["Model Hub","Datasets","Spaces","Inference API","AutoTrain"],related:["Replicate","OpenAI API","Anthropic API","Gemini API"]},
+      "Gemini API": {desc:"Google的多模态AI模型API，支持文本、图像、音频和视频的理解和生成。与Google生态深度集成。",tags:["Google","多模态","API","Gemini"],pros:["多模态能力强","Google集成","长上下文","免费层慷慨","搜索增强"],cons:["API变化频繁","可用性不如OpenAI","企业特性待完善","地区限制"],useCases:["多模态应用","Google生态集成","内容理解","AI助手"],features:["多模态输入","Function Calling","Grounding","长上下文"],related:["OpenAI API","Anthropic API","HuggingFace","Replicate"]}
+    }
+  },
+  "Integrations": {
+    icon: "🔗", color: "#00b894", desc: "第三方集成与自动化",
+    items: {
+      "Zapier": {desc:"最流行的无代码自动化平台，连接6000+应用，通过Zap自动化工作流。",tags:["无代码","自动化","6000+应用","Zap"],pros:["应用集成最多","无代码友好","模板丰富","可靠稳定","支持复杂逻辑"],cons:["价格较高","任务数限制","执行速度限制","调试困难"],useCases:["CRM自动化","通知流程","数据同步","营销自动化"],features:["Zap工作流","6000+集成","Filter/Path","Webhook"],related:["Make","n8n","Pabbly","Webhooks"]},
+      "Make": {desc:"视觉化自动化平台(原Integromat)，通过拖拽创建复杂的自动化场景。",tags:["视觉化","自动化","场景","拖拽"],pros:["可视化编辑器强大","复杂逻辑支持","性价比高","HTTP模块灵活","错误处理完善"],cons:["学习曲线较陡","应用数不如Zapier","大流量成本","界面有时卡顿"],useCases:["复杂自动化","数据处理","API编排","电商自动化"],features:["视觉编辑器","HTTP Module","Router","Error Handler"],related:["Zapier","n8n","Pabbly","Webhooks"]},
+      "n8n": {desc:"开源的工作流自动化平台，可自托管。提供200+集成和代码灵活性。",tags:["开源","自托管","工作流","代码"],pros:["开源可自托管","数据完全控制","代码节点灵活","免费自托管","活跃社区"],cons:["UI不如Make精美","集成数较少","自托管维护","文档待完善"],useCases:["数据隐私自动化","开发者工作流","CI/CD集成","内部工具"],features:["200+集成","Code Node","Self-host","Webhook触发"],related:["Make","Zapier","Pabbly","Webhooks"]},
+      "Pabbly": {desc:"一次性付费的自动化平台，无月度限制，适合需要大量自动化的企业。",tags:["一次性付费","自动化","无限任务","经济"],pros:["一次性付费选项","无限任务执行","性价比极高","1000+集成","简单易用"],cons:["集成数较少","高级功能有限","社区较小","界面较简陋"],useCases:["预算有限的自动化","大量任务执行","邮件营销","表单处理"],features:["无限任务","1000+集成","Webhook","路径分支"],related:["Zapier","Make","n8n","Webhooks"]},
+      "Webhooks": {desc:"HTTP回调机制，当事件发生时自动发送POST请求到指定URL。是应用间实时通信的基础技术。",tags:["HTTP","事件驱动","实时","标准"],pros:["实时通知","简单直接","无供应商锁定","灵活可控","广泛支持"],cons:["需要自建接收端","重试机制需自建","安全验证需处理","调试较困难"],useCases:["支付通知","CI/CD触发","第三方集成","实时同步"],features:["HTTP POST","签名验证","重试机制","事件过滤"],related:["Zapier","Make","n8n","Express"]}
+    }
+  },
+  "Security": {
+    icon: "🛡️", color: "#e17055", desc: "安全防护与合规",
+    items: {
+      "SSL": {desc:"SSL/TLS证书为网站提供HTTPS加密连接，保护数据传输安全。Let's Encrypt提供免费证书。",tags:["HTTPS","加密","证书","TLS"],pros:["保护数据传输","提升搜索排名","用户信任度","Let's Encrypt免费","浏览器要求"],cons:["证书需要续期","配置可能出错","混合内容问题","证书类型复杂"],useCases:["所有Web应用","支付页面","登录页面","API安全"],features:["TLS 1.3","Let's Encrypt","证书自动续期","HSTS"],related:["Cloudflare","WAF","Rate Limiting","Secrets Management"]},
+      "Cloudflare": {desc:"全球最大的网络安全和性能平台，提供CDN、DDoS防护、WAF、DNS等一站式安全方案。",tags:["CDN","DDoS","安全","性能"],pros:["免费DDoS防护","全球CDN","自动HTTPS","WAF规则","Bot管理"],cons:["代理模式限制","高级功能昂贵","配置复杂","依赖度高"],useCases:["DDoS防护","CDN加速","安全防护","DNS管理"],features:["DDoS防护","WAF","Bot Management","Workers"],related:["SSL","WAF","Cloudflare DNS","Rate Limiting"]},
+      "WAF": {desc:"Web应用防火墙，过滤和监控HTTP流量，保护Web应用免受SQL注入、XSS等攻击。",tags:["防火墙","过滤","规则","防护"],pros:["阻止常见攻击","可自定义规则","实时监控","合规要求","日志审计"],cons:["可能误拦","规则维护","性能影响","成本较高"],useCases:["API保护","Web应用安全","合规要求","DDoS缓解"],features:["规则引擎","IP黑白名单","Rate Limiting","日志分析"],related:["Cloudflare","SSL","Rate Limiting","Secrets Management"]},
+      "Rate Limiting": {desc:"限制API和Web服务的请求速率，防止滥用和DDoS攻击。是API安全的基本措施。",tags:["限流","API安全","防滥用","保护"],pros:["防止API滥用","保护服务稳定","实现简单","成本控制","公平使用"],cons:["合理阈值难定","误伤正常用户","分布式实现复杂","绕过风险"],useCases:["API保护","登录防暴力","爬虫限制","资源保护"],features:["令牌桶算法","滑动窗口","分级限流","自适应限流"],related:["Redis","WAF","Cloudflare","SSL"]},
+      "Secrets Management": {desc:"安全管理应用密钥、API Key、数据库密码等敏感信息，避免硬编码和泄露风险。",tags:["密钥管理","安全","Vault","环境变量"],pros:["防止密钥泄露","集中管理","审计追踪","自动轮换","访问控制"],cons:["增加复杂度","工具选择多","团队适应","初始配置"],useCases:["API密钥管理","数据库凭证","CI/CD密钥","多环境管理"],features:["加密存储","访问控制","自动轮换","审计日志"],related:["SSL","WAF","GitHub Actions","Docker"]}
+    }
+  },
+  "Marketing": {
+    icon: "📢", color: "#74b9ff", desc: "营销与增长工具",
+    items: {
+      "Search Console": {desc:"Google免费的SEO工具，监控网站在Google搜索中的表现，提供搜索流量和索引状态数据。",tags:["SEO","Google","免费","索引"],pros:["完全免费","直接Google数据","索引监控","性能报告","问题诊断"],cons:["数据延迟","功能有限","仅限Google","学习曲线"],useCases:["SEO监控","索引管理","搜索分析","技术SEO"],features:["搜索性能","索引覆盖","Core Web Vitals","URL检查"],related:["Google Analytics","Outrank","Buffer","Kit"]},
+      "Outrank": {desc:"AI驱动的SEO内容优化工具，帮助创建和优化符合搜索引擎排名要求的内容。",tags:["AI","SEO","内容优化","排名"],pros:["AI内容优化","关键词建议","竞对分析","SERP追踪","内容评分"],cons:["价格较高","AI依赖","效果需时间","适用范围有限"],useCases:["内容SEO","博客优化","竞对研究","关键词策略"],features:["AI写作","关键词研究","SERP分析","内容评分"],related:["Search Console","Google Analytics","Buffer","Kit"]},
+      "Buffer": {desc:"社交媒体管理工具，支持多平台内容排期、发布和分析。简洁的界面深受小团队喜爱。",tags:["社媒","排期","分析","多平台"],pros:["界面简洁","多平台管理","排期功能","分析报告","团队协作"],cons:["功能相对基础","AI功能有限","高级分析需付费","部分平台限制"],useCases:["社交媒体管理","内容排期","品牌建设","社媒分析"],features:["多平台发布","排期日历","分析报告","团队管理"],related:["Kit","Search Console","Outrank","Analytics"]},
+      "Analytics": {desc:"营销分析工具集，帮助追踪营销活动效果、用户获取渠道和ROI。数据驱动营销决策。",tags:["营销分析","ROI","渠道","归因"],pros:["数据驱动决策","渠道归因","ROI追踪","用户画像","趋势分析"],cons:["数据整合复杂","隐私合规","工具碎片化","分析门槛"],useCases:["营销ROI","渠道分析","用户获取","A/B测试"],features:["渠道归因","转化追踪","用户分群","报告仪表盘"],related:["Google Analytics","PostHog","Mixpanel","Search Console"]},
+      "Kit": {desc:"(原ConvertKit)面向创作者的邮件营销平台，专注于Newsletter、自动化序列和受众增长。",tags:["邮件营销","创作者","Newsletter","自动化"],pros:["创作者友好","Landing Page","自动化序列","标签系统","可视化编辑"],cons:["模板有限","价格不低","分析基础","集成较少"],useCases:["Newsletter","课程销售","创作者变现","邮件序列"],features:["邮件序列","Landing Page","表单/标签","Creator Network"],related:["Resend","Buffer","Search Console","Outrank"]}
+    }
+  },
+  "Customer Support": {
+    icon: "💬", color: "#a29bfe", desc: "客户支持与沟通",
+    items: {
+      "Intercom": {desc:"领先的客户沟通平台，集成即时聊天、帮助中心、自动化和AI助手，提供完整的客户支持方案。",tags:["即时聊天","AI","帮助中心","自动化"],pros:["AI助手Fin","产品引导","用户分群","丰富集成","分析强大"],cons:["价格昂贵","功能过于庞大","学习曲线","小团队过重"],useCases:["SaaS客户支持","产品引导","自动化回复","客户分群"],features:["Fin AI","Inbox","Help Center","Product Tours"],related:["Crisp","Zendesk","Tawk","HelpScout"]},
+      "Crisp": {desc:"多渠道客户沟通平台，提供即时聊天、共享收件箱和知识库。界面现代，价格亲民。",tags:["多渠道","即时聊天","共享收件箱","亲民"],pros:["免费层可用","界面现代","多渠道整合","共同浏览","价格亲民"],cons:["AI功能有限","高级自动化不足","大规模使用限制","集成较少"],useCases:["初创团队支持","多渠道沟通","实时聊天","知识库"],features:["Live Chat","Shared Inbox","Knowledge Base","Co-browsing"],related:["Intercom","Tawk","Zendesk","HelpScout"]},
+      "Zendesk": {desc:"企业级客户服务平台，提供全渠道支持、工单系统、帮助中心和AI自动化。",tags:["企业级","工单","全渠道","AI"],pros:["功能全面","全渠道支持","强大的工单系统","丰富集成","AI自动化"],cons:["价格高昂","配置复杂","界面老旧","学习曲线陡"],useCases:["企业客服","工单管理","全渠道支持","ITSM"],features:["Support Suite","Guide知识库","AI Agents","Analytics"],related:["Intercom","Crisp","HelpScout","Tawk"]},
+      "Tawk": {desc:"完全免费的即时聊天工具，提供无限座席和聊天记录。适合预算有限的团队。",tags:["免费","即时聊天","无限座席","经济"],pros:["完全免费","无限座席","聊天记录","多语言","知识库"],cons:["品牌水印","界面较旧","功能基础","高级需付费"],useCases:["免费即时聊天","小企业","预算有限","基础客服"],features:["Live Chat","Ticketing","Knowledge Base","Video Chat"],related:["Crisp","Intercom","Zendesk","HelpScout"]},
+      "HelpScout": {desc:"简洁的客户服务平台，专注于邮件式客服体验。提供共享收件箱、知识库和即时聊天。",tags:["邮件客服","共享收件箱","简洁","知识库"],pros:["简洁易用","邮件体验好","知识库集成","客户满意度","合理价格"],cons:["即时聊天较弱","自动化有限","高级功能少","集成不如Zendesk"],useCases:["邮件客服","知识库","小中型团队","SaaS支持"],features:["Shared Inbox","Docs知识库","Beacon","Reports"],related:["Intercom","Zendesk","Crisp","Tawk"]}
+    }
+  }
+};
+
+// ========== QUIZ DATA ==========
+const QUIZZES = [
+  {q:"在SaaS应用中，哪个数据库最适合需要复杂JSON查询和行级安全(RLS)的场景？",opts:["MySQL","MongoDB","PostgreSQL","Redis"],ans:2,explain:"PostgreSQL支持JSONB类型和行级安全策略(RLS)，是SaaS应用中最全面的关系型数据库选择。"},
+  {q:"Next.js的App Router中，哪种方式可以直接在服务端组件中获取数据？",opts:["useEffect","getServerSideProps","async/await (Server Component)","useSWR"],ans:2,explain:"在Next.js App Router中，Server Components可以直接使用async/await获取数据，无需useEffect或getServerSideProps。"},
+  {q:"作为Merchant of Record(MoR)帮助处理全球税务合规的支付平台是？",opts:["Stripe","Paddle","Dodo Payments","Webhooks"],ans:1,explain:"Paddle作为Merchant of Record负责处理全球增值税/销售税的计算和申报，简化了国际SaaS销售的合规流程。"},
+  {q:"哪个工具专注于隐私优先分析，不使用Cookie且完全符合GDPR？",opts:["Google Analytics","Mixpanel","PostHog","Plausible"],ans:3,explain:"Plausible是隐私优先的开源分析工具，不使用Cookie，脚本大小不到1KB，完全符合GDPR。"},
+  {q:"Redis最不适合的使用场景是？",opts:["会话缓存","排行榜","复杂关系查询","限流计数"],ans:2,explain:"Redis是键值/内存数据库，不支持复杂的关系型JOIN查询。复杂关系查询应使用PostgreSQL或MySQL等关系型数据库。"},
+  {q:"哪个认证方案与Supabase的行级安全(RLS)策略深度集成？",opts:["Clerk","Auth0","Supabase Auth","Firebase Auth"],ans:2,explain:"Supabase Auth与Supabase的RLS(Row Level Security)深度集成，可以在数据库层面实现基于用户身份的访问控制。"},
+  {q:"Docker的主要优势不包括？",opts:["环境一致性","自动水平扩展","快速启动","镜像复用"],ans:1,explain:"Docker本身不提供自动水平扩展功能，这是Kubernetes等容器编排工具的能力。Docker主要解决环境一致性和应用打包问题。"},
+  {q:"Cloudflare R2存储相比AWS S3最大的优势是什么？",opts:["存储容量更大","零出站流量费用","更多存储类型","更好的安全性"],ans:1,explain:"Cloudflare R2最大的卖点是零出站流量(egress)费用，这对高流量应用可以显著降低存储成本。"},
+  {q:"在SaaS应用中，通常使用什么技术实现API限流？",opts:["SSL证书","令牌桶算法+Redis","Docker容器","Terraform"],ans:1,explain:"API限流通常使用令牌桶或滑动窗口算法，配合Redis等内存数据库来实现高性能的请求计数和限制。"},
+  {q:"哪个框架使用Python类型提示自动生成API文档？",opts:["Django","Express","FastAPI","Laravel"],ans:2,explain:"FastAPI基于Python标准类型提示，结合Pydantic自动生成OpenAPI/Swagger文档，无需额外配置。"},
+  {q:"构建SaaS产品时，以下哪种技术栈组合最常见？",opts:["Vue + Django + MySQL","React + Express + MongoDB","Next.js + Supabase + Stripe","Laravel + Redis + Paddle"],ans:2,explain:"Next.js + Supabase + Stripe是目前最流行的SaaS技术栈组合，提供全栈框架、BaaS后端和支付集成。"},
+  {q:"n8n相比Zapier最大的优势是什么？",opts:["集成应用更多","界面更美观","开源可自托管","执行速度更快"],ans:2,explain:"n8n是开源的工作流自动化平台，可以自托管部署，数据完全自控，这是与Zapier等SaaS平台最大的差异。"},
+  {q:"Sentry主要用于什么场景？",opts:["代码版本管理","应用错误监控和性能追踪","数据库管理","邮件发送"],ans:1,explain:"Sentry是领先的应用错误监控平台，用于追踪生产环境中的错误、崩溃和性能问题。"},
+  {q:"Shadcn UI与传统组件库(如Material UI)最大的区别是？",opts:["使用Vue而非React","组件代码直接复制到项目中","完全使用CSS-in-JS","不支持暗色模式"],ans:1,explain:"Shadcn UI不是传统的npm安装包，而是将组件代码直接复制粘贴到你的项目中，你拥有完全的代码控制权。"},
+  {q:"在SaaS邮件发送中，哪个服务以极快的送达速度和最高送达率著称？",opts:["Amazon SES","SendGrid","Postmark","Mailgun"],ans:2,explain:"Postmark专注于事务邮件，以业界最高的送达率和极快的送达速度著称，但不支持营销邮件。"}
+];
+
+// ========== LEARNING PATHS ==========
+const PATHS = {
+  "独立开发者SaaS": {
+    desc: "适合独立开发者快速构建和发布SaaS产品的最精简技术栈",
+    steps: [
+      {title:"前端框架",desc:"学习React基础，然后直接使用Next.js构建全栈应用",techs:["React","NextJS","TailwindCSS","Shadcn UI"]},
+      {title:"后端与数据库",desc:"使用Supabase作为BaaS，快速获得数据库、认证和存储",techs:["Supabase","PostgreSQL","Redis"]},
+      {title:"认证系统",desc:"使用Clerk或Supabase Auth快速实现用户认证",techs:["Clerk","Supabase Auth","NextAuth"]},
+      {title:"支付集成",desc:"集成Stripe或Lemon Squeezy处理订阅和支付",techs:["Stripe","Lemon Squeezy","Paddle"]},
+      {title:"部署上线",desc:"使用Vercel部署，配置域名和监控",techs:["Vercel","Cloudflare DNS","Sentry","Plausible"]},
+      {title:"增长与运营",desc:"集成分析和客户支持工具",techs:["Google Analytics","Crisp","Resend","Search Console"]}
+    ]
+  },
+  "企业级SaaS": {
+    desc: "适合团队开发大规模SaaS平台的企业级技术栈",
+    steps: [
+      {title:"前端架构",desc:"React + Next.js + TypeScript打造可维护的前端",techs:["React","NextJS","TailwindCSS","Shadcn UI"]},
+      {title:"后端服务",desc:"Node.js/Python构建微服务架构",techs:["NodeJS","Express","FastAPI","Django"]},
+      {title:"数据层",desc:"PostgreSQL主数据库 + Redis缓存 + 搜索引擎",techs:["PostgreSQL","Redis","Elasticsearch","MongoDB"]},
+      {title:"认证与安全",desc:"企业级认证和全方位安全防护",techs:["Auth0","Clerk","SSL","WAF","Rate Limiting"]},
+      {title:"DevOps",desc:"容器化部署和CI/CD自动化",techs:["Docker","Kubernetes","GitHub Actions","Terraform"]},
+      {title:"监控与运维",desc:"全栈可观测性和错误追踪",techs:["Datadog","Sentry","NewRelic","UptimeRobot"]}
+    ]
+  },
+  "AI驱动SaaS": {
+    desc: "集成AI能力的现代SaaS产品技术栈",
+    steps: [
+      {title:"全栈框架",desc:"Next.js全栈 + Vercel AI SDK",techs:["NextJS","React","TailwindCSS"]},
+      {title:"AI集成",desc:"接入大语言模型和AI服务",techs:["OpenAI API","Anthropic API","HuggingFace","Replicate"]},
+      {title:"数据与向量",desc:"传统数据库 + 向量搜索",techs:["PostgreSQL","Supabase","Redis","Meilisearch"]},
+      {title:"后端处理",desc:"异步任务处理和API编排",techs:["FastAPI","NodeJS","Express"]},
+      {title:"支付与认证",desc:"变现和用户管理",techs:["Stripe","Clerk","Supabase Auth"]},
+      {title:"部署与监控",desc:"高可用部署和性能监控",techs:["Vercel","Railway","Sentry","PostHog"]}
+    ]
+  }
+};
+
+// ========== APP STATE ==========
+let currentTech = null;
+let currentCategory = null;
+let quizState = {current:0, answers:[], submitted:false};
+let shuffledQuiz = [];
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', () => {
+  renderSidebar();
+  renderWelcome();
+  renderPaths();
+  initQuiz();
+  renderCompare();
+  bindEvents();
+});
+
+// ========== SIDEBAR TREE ==========
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  let html = '<div style="padding:4px 8px;font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">技术分类</div>';
+  for (const [cat, data] of Object.entries(DATA)) {
+    const items = Object.keys(data.items);
+    html += `<div class="tree-category">
+      <div class="tree-header" data-cat="${cat}">
+        <span class="arrow">▶</span>
+        <span class="cat-icon">${data.icon}</span>
+        <span>${cat}</span>
+        <span class="count">${items.length}</span>
+      </div>
+      <div class="tree-items" data-cat="${cat}">
+        ${items.map(t => `<div class="tree-item" data-tech="${t}" data-cat="${cat}"><span class="dot"></span>${t}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+  sb.innerHTML = html;
+}
+
+// ========== WELCOME ==========
+function renderWelcome() {
+  let totalTechs = 0;
+  for (const c of Object.values(DATA)) totalTechs += Object.keys(c.items).length;
+  const cats = Object.keys(DATA).length;
+
+  let html = `<div class="welcome fade-in">
+    <h1>SaaS 全栈技术栈</h1>
+    <p>探索构建现代SaaS产品所需的完整技术栈，从前端到部署，从支付到监控</p>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="num">${cats}</div><div class="label">技术分类</div></div>
+      <div class="stat-card"><div class="num">${totalTechs}</div><div class="label">技术工具</div></div>
+      <div class="stat-card"><div class="num">${Object.keys(PATHS).length}</div><div class="label">学习路径</div></div>
+      <div class="stat-card"><div class="num">${QUIZZES.length}</div><div class="label">测验题目</div></div>
+    </div>
+    <div class="quick-cats">`;
+  for (const [cat, data] of Object.entries(DATA)) {
+    html += `<div class="quick-cat" data-cat="${cat}">
+      <div class="qc-icon">${data.icon}</div>
+      <div class="qc-title">${cat}</div>
+      <div class="qc-desc">${data.desc} · ${Object.keys(data.items).length}项</div>
+    </div>`;
+  }
+  html += '</div>';
+
+  // File tree section
+  html += `<div class="file-tree-section">
+    <h2>📂 完整技术栈目录</h2>
+    <p class="ft-subtitle">点击文件夹展开/折叠，点击技术名称查看详情</p>
+    <div class="file-tree-wrap">
+      <div class="ft-titlebar">
+        <span class="ft-dot r"></span><span class="ft-dot y"></span><span class="ft-dot g"></span>
+        <span>SaaS-Stack</span>
+      </div>
+      <div class="ft-body">
+        <ul class="ft-root">`;
+
+  for (const [cat, data] of Object.entries(DATA)) {
+    const items = Object.keys(data.items);
+    html += `<li>
+      <div class="ft-folder" data-ftcat="${cat}">
+        <span class="ft-arrow open">▶</span>
+        <span>${data.icon}</span>
+        <span class="ft-fname">${cat}</span>
+        <span class="ft-count">${items.length}</span>
+      </div>
+      <ul data-ftcat="${cat}">`;
+    items.forEach((tech, i) => {
+      const prefix = i === items.length - 1 ? '└─' : '├─';
+      html += `<li><div class="ft-file" data-tech="${tech}" data-cat="${cat}"><span class="ft-connector">${prefix}</span> 📄 ${tech}</div></li>`;
+    });
+    html += `</ul></li>`;
+  }
+
+  html += `</ul></div></div></div>`;
+  html += '</div>';
+  document.getElementById('panel-welcome').innerHTML = html;
+
+  // Bind file tree toggle events
+  document.querySelectorAll('.ft-folder').forEach(folder => {
+    folder.addEventListener('click', () => {
+      const cat = folder.dataset.ftcat;
+      const arrow = folder.querySelector('.ft-arrow');
+      const ul = folder.nextElementSibling;
+      if (ul) {
+        ul.classList.toggle('collapsed');
+        arrow.classList.toggle('open');
+      }
+    });
+  });
+  document.querySelectorAll('.ft-file').forEach(file => {
+    file.addEventListener('click', () => {
+      showTech(file.dataset.cat, file.dataset.tech);
+    });
+  });
+}
+
+// ========== DETAIL ==========
+function showTech(cat, tech) {
+  currentCategory = cat;
+  currentTech = tech;
+  const catData = DATA[cat];
+  const t = catData.items[tech];
+  if (!t) return;
+
+  const p = document.getElementById('panel-detail');
+  let html = `<div class="fade-in">
+    <div class="detail-header">
+      <div class="detail-breadcrumb">
+        <span onclick="switchPanel('welcome')">首页</span> / <span onclick="expandCat('${cat}')">${cat}</span> / <span>${tech}</span>
+      </div>
+      <div class="detail-title">${catData.icon} ${tech} <span class="tech-badge">${cat}</span></div>
+      <div class="detail-desc">${t.desc}</div>
+      <div class="detail-tags">${t.tags.map(tg=>`<span class="tag">${tg}</span>`).join('')}</div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card pros"><h3>✅ 优势</h3><ul>${t.pros.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="info-card cons"><h3>❌ 劣势</h3><ul>${t.cons.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="info-card use-cases"><h3>🎯 应用场景</h3><ul>${t.useCases.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="info-card features"><h3>⭐ 核心特性</h3><ul>${t.features.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    </div>`;
+
+  if (t.code) {
+    html += `<div class="code-example">
+      <div class="code-header"><span>${t.code.title}</span><span>${t.code.lang}</span></div>
+      <div class="code-body">${t.code.body}</div>
+    </div>`;
+  }
+
+  if (t.related && t.related.length) {
+    html += `<div class="related-section"><h3>相关技术</h3><div class="related-grid">`;
+    for (const r of t.related) {
+      const rCat = findCat(r);
+      if (rCat) {
+        html += `<div class="related-card" data-tech="${r}" data-cat="${rCat}">${DATA[rCat].icon} ${r}<br><span style="font-size:.75rem;color:var(--text2)">${rCat}</span></div>`;
+      }
+    }
+    html += '</div></div>';
+  }
+
+  html += '</div>';
+  p.innerHTML = html;
+  switchPanel('detail');
+
+  // Update sidebar
+  document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+  const item = document.querySelector(`.tree-item[data-tech="${tech}"][data-cat="${cat}"]`);
+  if (item) {
+    item.classList.add('active');
+    const items = item.closest('.tree-category').querySelector('.tree-items');
+    const header = item.closest('.tree-category').querySelector('.tree-header');
+    items.classList.add('show');
+    header.classList.add('open');
+  }
+}
+
+function findCat(tech) {
+  for (const [cat, data] of Object.entries(DATA)) {
+    if (data.items[tech]) return cat;
+  }
+  return null;
+}
+
+// ========== LEARNING PATHS ==========
+function renderPaths() {
+  const p = document.getElementById('panel-paths');
+  const pathKeys = Object.keys(PATHS);
+  let html = `<div class="path-container fade-in">
+    <h2>推荐学习路径</h2>
+    <p class="path-subtitle">根据你的目标选择合适的技术栈学习路线</p>
+    <div class="path-selector">
+      ${pathKeys.map((k,i) => `<button class="path-btn ${i===0?'active':''}" data-path="${k}">${k}</button>`).join('')}
+    </div>
+    <div id="pathContent"></div>
+  </div>`;
+  p.innerHTML = html;
+  renderPathContent(pathKeys[0]);
+}
+
+function renderPathContent(pathKey) {
+  const path = PATHS[pathKey];
+  let html = `<p style="color:var(--text2);margin-bottom:1.5rem;font-size:.9rem">${path.desc}</p>
+    <div class="path-timeline">`;
+  path.steps.forEach((s, i) => {
+    html += `<div class="path-step">
+      <div class="step-num">步骤 ${i+1}</div>
+      <h4>${s.title}</h4>
+      <p>${s.desc}</p>
+      <div class="step-techs">${s.techs.map(t => `<span class="step-tech" data-tech="${t}">${t}</span>`).join('')}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('pathContent').innerHTML = html;
+}
+
+// ========== QUIZ ==========
+function initQuiz() {
+  shuffledQuiz = [...QUIZZES].sort(() => Math.random() - 0.5).slice(0, 10);
+  quizState = {current: 0, answers: new Array(shuffledQuiz.length).fill(-1), submitted: false};
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const p = document.getElementById('panel-quiz');
+  if (quizState.submitted) {
+    renderQuizResult(p);
+    return;
+  }
+  const q = shuffledQuiz[quizState.current];
+  const total = shuffledQuiz.length;
+  const cur = quizState.current;
+  const selected = quizState.answers[cur];
+  const letters = ['A','B','C','D'];
+
+  let html = `<div class="quiz-container fade-in">
+    <h2>知识测验</h2>
+    <p class="quiz-subtitle">测试你对SaaS技术栈的了解程度</p>
+    <div class="quiz-progress">
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${((cur+1)/total)*100}%"></div></div>
+      <div class="quiz-progress-text">${cur+1} / ${total}</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((o,i) => {
+          let cls = 'quiz-option';
+          if (selected === i) cls += ' selected';
+          return `<div class="${cls}" data-idx="${i}"><span class="opt-letter">${letters[i]}</span><span>${o}</span></div>`;
+        }).join('')}
+      </div>
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" ${cur===0?'disabled':''} onclick="quizPrev()">上一题</button>
+        ${cur < total-1
+          ? `<button class="btn btn-primary" ${selected===-1?'disabled':''} onclick="quizNext()">下一题</button>`
+          : `<button class="btn btn-primary" ${selected===-1?'disabled':''} onclick="quizSubmit()">提交答案</button>`
+        }
+      </div>
+    </div>
+  </div>`;
+  p.innerHTML = html;
+}
+
+function quizSelect(idx) {
+  quizState.answers[quizState.current] = idx;
+  renderQuiz();
+}
+function quizNext() { quizState.current++; renderQuiz(); }
+function quizPrev() { quizState.current--; renderQuiz(); }
+function quizSubmit() {
+  quizState.submitted = true;
+  renderQuiz();
+}
+
+function renderQuizResult(p) {
+  let correct = 0;
+  shuffledQuiz.forEach((q, i) => { if (quizState.answers[i] === q.ans) correct++; });
+  const pct = Math.round((correct / shuffledQuiz.length) * 100);
+  let msg = pct >= 80 ? '太棒了！你是SaaS技术栈专家！🎉' : pct >= 60 ? '不错！继续学习可以做得更好！' : '加油！浏览更多技术详情来提升知识！';
+
+  let html = `<div class="quiz-container fade-in">
+    <h2>测验结果</h2>
+    <div class="quiz-result">
+      <div class="score-circle"><div class="score-num">${pct}%</div><div class="score-label">${correct}/${shuffledQuiz.length} 正确</div></div>
+      <h3>${msg}</h3>
+      <p>查看下方每题解析，了解正确答案</p>
+      <button class="btn btn-primary" onclick="initQuiz();renderQuiz();" style="margin-bottom:2rem">重新测验</button>
+    </div>`;
+
+  const letters = ['A','B','C','D'];
+  shuffledQuiz.forEach((q, i) => {
+    const userAns = quizState.answers[i];
+    const isCorrect = userAns === q.ans;
+    html += `<div class="quiz-card" style="margin-bottom:1rem;border-color:${isCorrect?'var(--green)':'var(--red)'}">
+      <div class="quiz-question" style="font-size:.95rem">${i+1}. ${q.q}</div>
+      <div class="quiz-options" style="margin-bottom:.75rem">
+        ${q.opts.map((o,j) => {
+          let cls = 'quiz-option';
+          if (j === q.ans) cls += ' correct';
+          else if (j === userAns && !isCorrect) cls += ' wrong';
+          return `<div class="${cls}" style="cursor:default"><span class="opt-letter">${letters[j]}</span><span>${o}</span></div>`;
+        }).join('')}
+      </div>
+      <div class="quiz-explain show">${q.explain}</div>
+    </div>`;
+  });
+  html += '</div>';
+  p.innerHTML = html;
+}
+
+// ========== COMPARE ==========
+function renderCompare() {
+  const p = document.getElementById('panel-compare');
+  const allTechs = [];
+  for (const [cat, data] of Object.entries(DATA)) {
+    for (const tech of Object.keys(data.items)) {
+      allTechs.push({tech, cat});
+    }
+  }
+  let opts = allTechs.map(t => `<option value="${t.cat}::${t.tech}">${t.tech} (${t.cat})</option>`).join('');
+
+  let html = `<div class="fade-in">
+    <div class="compare-header"><h2>技术对比</h2><p class="path-subtitle">选择两项技术进行详细对比</p></div>
+    <div class="compare-selectors">
+      <select class="compare-select" id="compare1"><option value="">选择技术...</option>${opts}</select>
+      <span class="compare-vs">VS</span>
+      <select class="compare-select" id="compare2"><option value="">选择技术...</option>${opts}</select>
+    </div>
+    <div id="compareResult"></div>
+  </div>`;
+  p.innerHTML = html;
+}
+
+function doCompare() {
+  const v1 = document.getElementById('compare1').value;
+  const v2 = document.getElementById('compare2').value;
+  if (!v1 || !v2) { document.getElementById('compareResult').innerHTML = ''; return; }
+  const [cat1, tech1] = v1.split('::');
+  const [cat2, tech2] = v2.split('::');
+  const t1 = DATA[cat1].items[tech1];
+  const t2 = DATA[cat2].items[tech2];
+
+  let html = `<table class="compare-table">
+    <tr><th>属性</th><th>${DATA[cat1].icon} ${tech1}</th><th>${DATA[cat2].icon} ${tech2}</th></tr>
+    <tr><td>分类</td><td>${cat1}</td><td>${cat2}</td></tr>
+    <tr><td>标签</td><td>${t1.tags.join(', ')}</td><td>${t2.tags.join(', ')}</td></tr>
+    <tr><td>优势</td><td>${t1.pros.map(p=>'• '+p).join('<br>')}</td><td>${t2.pros.map(p=>'• '+p).join('<br>')}</td></tr>
+    <tr><td>劣势</td><td>${t1.cons.map(p=>'• '+p).join('<br>')}</td><td>${t2.cons.map(p=>'• '+p).join('<br>')}</td></tr>
+    <tr><td>应用场景</td><td>${t1.useCases.map(p=>'• '+p).join('<br>')}</td><td>${t2.useCases.map(p=>'• '+p).join('<br>')}</td></tr>
+    <tr><td>核心特性</td><td>${t1.features.map(p=>'• '+p).join('<br>')}</td><td>${t2.features.map(p=>'• '+p).join('<br>')}</td></tr>
+  </table>`;
+  document.getElementById('compareResult').innerHTML = html;
+}
+
+// ========== SEARCH ==========
+function doSearch(query) {
+  const sr = document.getElementById('searchResults');
+  if (!query.trim()) { sr.classList.remove('show'); return; }
+  const q = query.toLowerCase();
+  const results = [];
+  for (const [cat, data] of Object.entries(DATA)) {
+    for (const [tech, info] of Object.entries(data.items)) {
+      const searchText = `${tech} ${cat} ${info.desc} ${info.tags.join(' ')}`.toLowerCase();
+      if (searchText.includes(q)) {
+        results.push({tech, cat, icon: data.icon, desc: info.desc.slice(0, 60) + '...'});
+      }
+    }
+  }
+  if (results.length === 0) {
+    sr.innerHTML = '<div style="padding:16px;color:var(--text2);text-align:center;font-size:.85rem">未找到匹配的技术</div>';
+  } else {
+    sr.innerHTML = results.slice(0, 10).map(r =>
+      `<div class="search-item" data-tech="${r.tech}" data-cat="${r.cat}">
+        <span>${r.icon}</span><span>${r.tech}</span><span class="cat">${r.cat}</span>
+      </div>`
+    ).join('');
+  }
+  sr.classList.add('show');
+}
+
+// ========== PANEL SWITCH ==========
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === name));
+}
+
+function expandCat(cat) {
+  const header = document.querySelector(`.tree-header[data-cat="${cat}"]`);
+  const items = document.querySelector(`.tree-items[data-cat="${cat}"]`);
+  if (header && items) {
+    header.classList.add('open');
+    items.classList.add('show');
+  }
+  // Show first tech
+  const firstTech = Object.keys(DATA[cat].items)[0];
+  showTech(cat, firstTech);
+}
+
+// ========== EVENTS ==========
+function bindEvents() {
+  // Sidebar tree
+  document.getElementById('sidebar').addEventListener('click', e => {
+    const header = e.target.closest('.tree-header');
+    if (header) {
+      const cat = header.dataset.cat;
+      header.classList.toggle('open');
+      document.querySelector(`.tree-items[data-cat="${cat}"]`).classList.toggle('show');
+      return;
+    }
+    const item = e.target.closest('.tree-item');
+    if (item) {
+      showTech(item.dataset.cat, item.dataset.tech);
+    }
+  });
+
+  // Welcome quick cats
+  document.getElementById('panel-welcome').addEventListener('click', e => {
+    const qc = e.target.closest('.quick-cat');
+    if (qc) expandCat(qc.dataset.cat);
+  });
+
+  // Related cards & step techs
+  document.getElementById('mainContent').addEventListener('click', e => {
+    const rc = e.target.closest('.related-card');
+    if (rc && rc.dataset.tech) {
+      showTech(rc.dataset.cat, rc.dataset.tech);
+      return;
+    }
+    const st = e.target.closest('.step-tech');
+    if (st && st.dataset.tech) {
+      const cat = findCat(st.dataset.tech);
+      if (cat) showTech(cat, st.dataset.tech);
+      return;
+    }
+    const qo = e.target.closest('.quiz-option');
+    if (qo && !quizState.submitted) {
+      quizSelect(parseInt(qo.dataset.idx));
+    }
+  });
+
+  // Nav buttons
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchPanel(btn.dataset.panel));
+  });
+
+  // Search
+  const si = document.getElementById('searchInput');
+  si.addEventListener('input', e => doSearch(e.target.value));
+  si.addEventListener('focus', e => { if (e.target.value) doSearch(e.target.value); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap')) {
+      document.getElementById('searchResults').classList.remove('show');
+    }
+  });
+  document.getElementById('searchResults').addEventListener('click', e => {
+    const item = e.target.closest('.search-item');
+    if (item) {
+      showTech(item.dataset.cat, item.dataset.tech);
+      si.value = '';
+      document.getElementById('searchResults').classList.remove('show');
+    }
+  });
+
+  // Ctrl+K
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      si.focus();
+    }
+  });
+
+  // Path selector
+  document.getElementById('panel-paths').addEventListener('click', e => {
+    const btn = e.target.closest('.path-btn');
+    if (btn) {
+      document.querySelectorAll('.path-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPathContent(btn.dataset.path);
+    }
+  });
+
+  // Compare
+  document.getElementById('panel-compare').addEventListener('change', doCompare);
+}
+</script>
+</body>
+</html>
